@@ -80,7 +80,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
         applying=false; last=snapshot;
         if(typeof window.__nexoraRemoteUpdate==="function")window.__nexoraRemoteUpdate(data);
       }
-      ready=true;
+      if(!ready){ready=true;if(typeof window.__nexoraOnReady==="function")window.__nexoraOnReady(data);}
     }catch(e){applying=false;console.error("Nexora database sync:",e)}
   }
   pull(); setInterval(pull,3000);
