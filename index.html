@@ -142,6 +142,24 @@ let P=[
 [16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
 P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
 /* Load the data saved by admin.html (same website origin). */
+function applyAdminSiteSettings(site){
+ if(!site)return;
+ const root=document.documentElement;
+ if(site.p)root.style.setProperty("--p",site.p);
+ if(site.p2)root.style.setProperty("--p2",site.p2);
+ const top=document.querySelector(".top .w span");
+ if(top&&site.top)top.textContent=site.top;
+ const brand=document.querySelector(".logo > div");
+ if(brand&&site.name)brand.firstChild.textContent=site.name;
+ if(brand&&site.tag){let small=brand.querySelector("small");if(small)small.textContent=site.tag}
+ if(site.bg){
+  const bg=/^(https?:|data:|\/|\.)/.test(site.bg)?site.bg:"https://images.unsplash.com/photo-"+site.bg+"?auto=format&fit=crop&w=2000&q=85";
+  document.body.style.backgroundImage="linear-gradient(rgba(7,4,26,.58),rgba(7,4,26,.68)),url("+JSON.stringify(bg)+")";
+  document.body.style.backgroundSize="cover";
+  document.body.style.backgroundPosition="center";
+  document.body.style.backgroundAttachment="fixed";
+ }
+}
 function loadAdminStore(){
  try{
   const d=JSON.parse(localStorage.getItem("al_db")||"null");
@@ -153,6 +171,7 @@ function loadAdminStore(){
   }
   if(Array.isArray(d.CATS))CATS=d.CATS.filter(c=>Array.isArray(c)&&c.length>=3);
   if(Array.isArray(d.SL)&&d.SL.length)SL=d.SL.filter(x=>Array.isArray(x)&&x.length>=5);
+  applyAdminSiteSettings(d.site);
  }catch(e){console.warn("Could not load Admin Panel data",e)}
 }
 const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
