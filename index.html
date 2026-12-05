@@ -122,8 +122,8 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
 </script>
 <script>
 const U=(id)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
-const CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
-const P=[
+let CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
+let P=[
 [1,"AirPods Pro Wireless Earbuds","Electronics","Apple",39999,24999,4.8,6200,"1600294037681-c80b4cb5b434","Active noise cancellation, transparent mode and all-day battery in a pocket-sized case."],
 [2,"iPhone 16 Pro 256GB","Electronics","Apple",299999,249999,4.9,6000,"1511707171634-5f897ff02aa9","Flagship smartphone with pro camera system, stunning display and ultra-fast chip."],
 [3,"Smart Watch Fitness Tracker","Electronics","Xiaomi",9999,6499,4.7,5240,"1523275335684-37898b6baf30","Track your health, live a healthier life. Heart rate, sleep tracking, 100+ sports modes."],
@@ -141,6 +141,20 @@ const P=[
 [15,"Pro Football Size 5","Sports","Nike",4999,3299,4.6,1800,"1614632537190-23e4146777db","Durable match-quality football with excellent grip."],
 [16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
 P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
+/* Load the data saved by admin.html (same website origin). */
+function loadAdminStore(){
+ try{
+  const d=JSON.parse(localStorage.getItem("al_db")||"null");
+  if(!d)return;
+  if(Array.isArray(d.P)){
+   P=d.P.filter(p=>Array.isArray(p)&&p.length>=10).map(p=>{
+    const x=p.slice();x.disc=Number(x[4])>0?Math.round((1-Number(x[5])/Number(x[4]))*100):0;return x;
+   });
+  }
+  if(Array.isArray(d.CATS))CATS=d.CATS.filter(c=>Array.isArray(c)&&c.length>=3);
+  if(Array.isArray(d.SL)&&d.SL.length)SL=d.SL.filter(x=>Array.isArray(x)&&x.length>=5);
+ }catch(e){console.warn("Could not load Admin Panel data",e)}
+}
 const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=ld("al_cart",[{id:1,q:1,s:1},{id:2,q:1,s:1},{id:3,q:1,s:1}]),wish=ld("al_wish",[3,9]),orders=ld("al_ord",[]),promo=ld("al_promo",""),
@@ -175,7 +189,7 @@ function feat(){return `<div class="feat rv"><div>${IC.tr}<p><b>Free Shipping</b
 function cd(){const end=ld("al_end",0)>Date.now()?ld("al_end",0):(sv("al_end",Date.now()+(2*864e5+14*36e5+37*6e4+56e3)),ld("al_end",0));
 const up=()=>{let d=Math.max(0,end-Date.now()),a=[[864e5,"Days"],[36e5,"Hours"],[6e4,"Min"],[1e3,"Sec"]],o="";a.forEach(x=>{o+=`<div>${String(Math.floor(d/x[0])).padStart(2,"0")}<small>${x[1]}</small></div>`;d%=x[0]});const t=$(".timer");t&&(t.innerHTML=o)};
 setTimeout(up,0);cdT=setInterval(up,1000);return`<div class="timer"></div>`}
-const SL=[["Mega Sale Live Now","Shop Smarter","Live Better","Discover the best products at unbeatable prices","1505740420928-5e560c06d30e"],["Biggest Sale of the Year","Shop More.","Save More.","Premium Quality Products at Unbeatable Prices","1542291026-7eec264c27ff"],["New Arrivals","Smart Tech","Smart Life","Latest gadgets with up to 70% OFF","1523275335684-37898b6baf30"]];
+let SL=[["Mega Sale Live Now","Shop Smarter","Live Better","Discover the best products at unbeatable prices","1505740420928-5e560c06d30e"],["Biggest Sale of the Year","Shop More.","Save More.","Premium Quality Products at Unbeatable Prices","1542291026-7eec264c27ff"],["New Arrivals","Smart Tech","Smart Life","Latest gadgets with up to 70% OFF","1523275335684-37898b6baf30"]];
 function home(){let i=0;setTimeout(()=>{const s=document.querySelectorAll(".slide"),d=document.querySelectorAll(".dots i");const go=n=>{i=(n+s.length)%s.length;s.forEach((e,k)=>e.classList.toggle("on",k==i));d.forEach((e,k)=>e.classList.toggle("on",k==i))};window.go=go;window.cur=()=>i;d.forEach((e,k)=>e.onclick=()=>go(k));slideT=setInterval(()=>go(i+1),4500)},0);
 return `<section class="hero">${SL.map((s,k)=>`<div class="slide ${k?"":"on"}"><div><span class="tag">${s[0]}</span><h1>${s[1]}<br><em>${s[2]}</em></h1><p style="margin:14px 0 20px;color:var(--m)">${s[3]}</p><a class="btn" href="#/categories">Shop Now ${IC.ar}</a> <a class="btn o" href="#/deals">Watch Deals</a></div>${img(s[4])}</div>`).join("")}
 <button class="arr" style="left:14px" onclick="go(cur()-1)">&lsaquo;</button><button class="arr" style="right:14px" onclick="go(cur()+1)">&rsaquo;</button><div class="dots">${SL.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></section>${feat()}
@@ -239,5 +253,7 @@ return `<div class="pf"><div class="bx menu"><div class="av">${u.n[0]}</div><h3 
 <div class="bx"><h3>My Profile</h3><div class="f2"><div><label>Full Name</label><input id="un" value="${u.n}"></div><div><label>Email</label><input id="ue" value="${u.e}"></div><div><label>Phone</label><input id="up" value="${u.p}"></div><div><label>Saved Addresses</label><input value="${addrs.length}" disabled></div></div><br><button class="btn" onclick="saveU()">Save Changes</button></div></div>`}
 function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better.</p></div>${feat()}`}
 function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days.</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
+loadAdminStore();
+addEventListener("storage",e=>{if(e.key==="al_db"){loadAdminStore();route()}});
 addEventListener("hashchange",route);route();
 </script></body></html>
