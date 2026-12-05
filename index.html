@@ -121,7 +121,7 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
   const analytics = getAnalytics(app);
 </script>
 <script>
-const U=(id)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
+const U=(id)=>/^(https?:|data:|\/|\.)/.test(id)?id:`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
 let CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
 let P=[
 [1,"AirPods Pro Wireless Earbuds","Electronics","Apple",39999,24999,4.8,6200,"1600294037681-c80b4cb5b434","Active noise cancellation, transparent mode and all-day battery in a pocket-sized case."],
@@ -141,39 +141,6 @@ let P=[
 [15,"Pro Football Size 5","Sports","Nike",4999,3299,4.6,1800,"1614632537190-23e4146777db","Durable match-quality football with excellent grip."],
 [16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
 P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
-/* Load the data saved by admin.html (same website origin). */
-function applyAdminSiteSettings(site){
- if(!site)return;
- const root=document.documentElement;
- if(site.p)root.style.setProperty("--p",site.p);
- if(site.p2)root.style.setProperty("--p2",site.p2);
- const top=document.querySelector(".top .w span");
- if(top&&site.top)top.textContent=site.top;
- const brand=document.querySelector(".logo > div");
- if(brand&&site.name)brand.firstChild.textContent=site.name;
- if(brand&&site.tag){let small=brand.querySelector("small");if(small)small.textContent=site.tag}
- if(site.bg){
-  const bg=/^(https?:|data:|\/|\.)/.test(site.bg)?site.bg:"https://images.unsplash.com/photo-"+site.bg+"?auto=format&fit=crop&w=2000&q=85";
-  document.body.style.backgroundImage="linear-gradient(rgba(7,4,26,.58),rgba(7,4,26,.68)),url("+JSON.stringify(bg)+")";
-  document.body.style.backgroundSize="cover";
-  document.body.style.backgroundPosition="center";
-  document.body.style.backgroundAttachment="fixed";
- }
-}
-function loadAdminStore(){
- try{
-  const d=JSON.parse(localStorage.getItem("al_db")||"null");
-  if(!d)return;
-  if(Array.isArray(d.P)){
-   P=d.P.filter(p=>Array.isArray(p)&&p.length>=10).map(p=>{
-    const x=p.slice();x.disc=Number(x[4])>0?Math.round((1-Number(x[5])/Number(x[4]))*100):0;return x;
-   });
-  }
-  if(Array.isArray(d.CATS))CATS=d.CATS.filter(c=>Array.isArray(c)&&c.length>=3);
-  if(Array.isArray(d.SL)&&d.SL.length)SL=d.SL.filter(x=>Array.isArray(x)&&x.length>=5);
-  applyAdminSiteSettings(d.site);
- }catch(e){console.warn("Could not load Admin Panel data",e)}
-}
 const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=ld("al_cart",[{id:1,q:1,s:1},{id:2,q:1,s:1},{id:3,q:1,s:1}]),wish=ld("al_wish",[3,9]),orders=ld("al_ord",[]),promo=ld("al_promo",""),
@@ -213,7 +180,7 @@ function home(){let i=0;setTimeout(()=>{const s=document.querySelectorAll(".slid
 return `<section class="hero">${SL.map((s,k)=>`<div class="slide ${k?"":"on"}"><div><span class="tag">${s[0]}</span><h1>${s[1]}<br><em>${s[2]}</em></h1><p style="margin:14px 0 20px;color:var(--m)">${s[3]}</p><a class="btn" href="#/categories">Shop Now ${IC.ar}</a> <a class="btn o" href="#/deals">Watch Deals</a></div>${img(s[4])}</div>`).join("")}
 <button class="arr" style="left:14px" onclick="go(cur()-1)">&lsaquo;</button><button class="arr" style="right:14px" onclick="go(cur()+1)">&rsaquo;</button><div class="dots">${SL.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></section>${feat()}
 <div class="sh rv"><h2>Shop by Category</h2><a href="#/categories">View All Categories</a></div><div class="cats">${CATS.map(c=>`<a class="cat rv" href="#/categories?${c[0]}">${img(c[2])}<b>${c[0]}</b><small>${c[1]}</small></a>`).join("")}</div>
-<div class="ban rv"><div><small style="color:var(--m)">Limited Time</small><h3>Special Offer: Get <span>50% OFF</span> on Your First Order</h3></div>${cd()}<a class="btn y" href="#/cart">Claim Offer</a></div>
+<div class="ban rv"><div><small style="color:var(--m)">Limited Time</small><h3>${SITE.offer}</h3></div>${cd()}<a class="btn y" href="#/cart">Claim Offer</a></div>
 <div class="sh rv"><h2>Flash Sale</h2><a href="#/deals">View All Deals</a></div><div class="grid">${[...P].sort((a,b)=>b.disc-a.disc).slice(0,4).map(card).join("")}</div>
 <div class="sh rv"><h2>Trending Products</h2><a href="#/categories">View All Products</a></div><div class="grid">${P.slice(0,8).map(card).join("")}</div>
 <div class="ban rv"><div><h3>Join ALMARI Prime</h3><p style="color:var(--m)">Get free shipping, exclusive deals and more.</p></div><div><b>2M+ Happy Customers</b><div class="st">&#9733;&#9733;&#9733;&#9733;&#9733;</div></div><div style="display:flex;gap:8px;min-width:300px"><input id="nl" placeholder="Enter your email"><button class="btn" onclick="toast('Subscribed. Welcome to ALMARI Prime')">Subscribe</button></div></div>`}
@@ -232,7 +199,7 @@ const s={pop:(x,y)=>y[7]-x[7],lo:(x,y)=>x[5]-y[5],hi:(x,y)=>y[5]-x[5],rt:(x,y)=>
 const L=$("#lst");if(!L)return;L.innerHTML=a.length?a.map(card).join(""):'<div class="emp">No products found.</div>';$("#cnt").textContent=`Showing ${a.length} results`;obs()}
 function deals(){return `<div class="crumb"><a href="#/">Home</a> &gt; Deals</div><div class="ban"><div><h3>Mega Deals - up to <span>70% OFF</span></h3><p style="color:var(--m)">Ends in:</p></div>${cd()}</div><div class="grid">${[...P].sort((a,b)=>b.disc-a.disc).map(card).join("")}</div>`}
 let curImg=0;
-function prod(r){const p=find(r[1]);if(!p)return `<div class="emp">Product not found.</div>`;const ims=[p[8],P[(p[0]+2)%16][8],P[(p[0]+5)%16][8],P[(p[0]+9)%16][8]];window._q=1;
+function prod(r){const p=find(r[1]);if(!p)return `<div class="emp">Product not found.</div>`;const ims=[p[8],P[(p[0]+2)%P.length][8],P[(p[0]+5)%P.length][8],P[(p[0]+9)%P.length][8]];window._q=1;
 setTimeout(()=>{const z=$(".zm");if(z){z.onmousemove=e=>{const b=z.getBoundingClientRect(),i=z.querySelector("img");i.style.transformOrigin=`${(e.clientX-b.left)/b.width*100}% ${(e.clientY-b.top)/b.height*100}%`;i.style.transform="scale(2)"};z.onmouseleave=()=>z.querySelector("img").style.transform=""}},0);
 window.sw=(i)=>{$(".zm img").src=U(ims[i]);document.querySelectorAll(".th img").forEach((e,k)=>e.classList.toggle("on",k==i))};
 window.tab=(i)=>{document.querySelectorAll(".tabs button").forEach((e,k)=>e.classList.toggle("on",k==i));$("#tc").innerHTML=T[i]};
@@ -245,15 +212,15 @@ return `<div class="crumb"><a href="#/">Home</a> &gt; <a href="#/categories?${p[
 <div class="tabs"><button class="on" onclick="tab(0)">Product Details</button><button onclick="tab(1)">Specifications</button><button onclick="tab(2)">Reviews (${p[7].toLocaleString()})</button><button onclick="tab(3)">Shipping Info</button></div><div class="tc" id="tc">${T[0]}</div>
 <div class="sh"><h2>You May Also Like</h2><a href="#/categories">View All</a></div><div class="grid">${P.filter(x=>x[0]!=p[0]&&x[2]==p[2]||x[0]%5==0).slice(0,4).map(card).join("")}</div>`}
 function qq(d){_q=Math.max(1,_q+d);$("#qv").textContent=_q}
-function tot(){const it=cart.filter(c=>c.s).map(c=>({p:find(c.id),q:c.q})),sub=it.reduce((a,x)=>a+x.p[4]*x.q,0),pr=it.reduce((a,x)=>a+x.p[5]*x.q,0);let d=sub-pr;if(promo=="WELCOME20")d+=Math.round(pr*.2);return{it,sub,d,t:sub-d}}
+function tot(){const it=cart.filter(c=>c.s).map(c=>({p:find(c.id),q:c.q})),sub=it.reduce((a,x)=>a+x.p[4]*x.q,0),pr=it.reduce((a,x)=>a+x.p[5]*x.q,0);let d=sub-pr;if(promo&&promo==SITE.code.toUpperCase())d+=Math.round(pr*SITE.pct/100);return{it,sub,d,t:sub-d}}
 function sumBox(btn){const T=tot();return `<div class="sum"><h3>Order Summary</h3><div><span>Subtotal</span><b style="color:#fff">${fmt(T.sub)}</b></div><div><span>Discount</span><b style="color:var(--g)">- ${fmt(T.d)}</b></div><div><span>Shipping</span><b style="color:#fff">PKR 0</b></div><div class="tt"><span>Total:</span><b>${fmt(T.t)}</b></div>${btn}</div>`}
 function cartP(){if(!cart.length)return `<div class="emp"><h2>Your cart is empty</h2><br><a class="btn" href="#/categories">Shop Now</a></div>`;
 return `<h1 style="font-size:38px"><em>Shopping Cart</em></h1><p style="color:var(--m);margin-bottom:18px">Review your items and proceed to checkout</p><div class="cl"><div>${cart.map(c=>{const p=find(c.id);return `<div class="ci"><input type="checkbox" ${c.s?"checked":""} onchange="cs(${c.id})">${img(p[8])}<div><b>${p[1]}</b><div class="st">${"&#9733;".repeat(5)} ${p[6]}</div><div class="pr">${fmt(p[5])} <s>${fmt(p[4])}</s></div><small style="color:var(--g)">In Stock</small></div><span class="q"><button onclick="cq(${c.id},-1)">-</button><span>${c.q}</span><button onclick="cq(${c.id},1)">+</button></span><b>${fmt(p[5]*c.q)}</b><button class="del" onclick="cr(${c.id})">${IC.tx}</button></div>`}).join("")}
-<div class="bx" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>Apply Promo Code</b><input id="pc" style="flex:1;min-width:160px" placeholder="Enter code (try WELCOME20)" value="${promo}"><button class="btn" onclick="ap()">Apply</button></div>
+<div class="bx" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>Apply Promo Code</b><input id="pc" style="flex:1;min-width:160px" placeholder="Enter promo code" value="${promo}"><button class="btn" onclick="ap()">Apply</button></div>
 <div class="feat">${[["Secure Checkout","Your data is safe",IC.sh],["Free Shipping","On all orders",IC.tr],["24/7 Support","Always here",IC.su],["Easy Returns","Within 30 days",IC.ret]].map(x=>`<div>${x[2]}<p><b>${x[0]}</b><span>${x[1]}</span></p></div>`).join("")}</div></div>
 ${sumBox(`<a class="btn" style="width:100%;justify-content:center;margin-top:10px" href="#/checkout">${IC.lk} Proceed to Checkout</a>`)}</div>`}
 function cs(id){const c=cart.find(x=>x.id==id);c.s=c.s?0:1;route()}function cq(id,d){const c=cart.find(x=>x.id==id);c.q=Math.max(1,c.q+d);route()}function cr(id){cart=cart.filter(x=>x.id!=id);route()}
-function ap(){const v=$("#pc").value.trim().toUpperCase();if(v=="WELCOME20"){promo=v;sv("al_promo",v);toast("Promo applied: 20% extra off")}else toast("Invalid promo code");route()}
+function ap(){const v=$("#pc").value.trim().toUpperCase();if(v&&v==SITE.code.toUpperCase()){promo=v;sv("al_promo",v);toast("Promo applied: "+SITE.pct+"% extra off")}else toast("Invalid promo code");route()}
 function checkout(){const T=tot();if(!T.it.length)return `<div class="emp"><h2>No items selected</h2><br><a class="btn" href="#/cart">Back to Cart</a></div>`;
 return `<div style="text-align:center"><h1><em>Checkout</em></h1><p style="color:var(--m)">Complete your order securely</p></div><div class="stp"><div class="on"><b>1</b>Shipping Address</div><div class="${step>1?"on":""}"><b>2</b>Payment Method</div><div class="${step>2?"on":""}"><b>3</b>Review &amp; Pay</div></div>
 <div class="cl"><div><div class="bx"><div style="display:flex;justify-content:space-between"><h3>Shipping Address</h3><button class="btn o s" style="width:auto" onclick="na()">+ Add New Address</button></div>
@@ -267,12 +234,30 @@ function place(){const T=tot(),id="ALM"+Date.now().toString().slice(-6);orders.u
 function success(r){return `<div class="emp"><svg viewBox="0 0 24 24" style="width:90px;height:90px;color:var(--g);filter:drop-shadow(0 0 16px var(--g))"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><h1 style="font-size:36px;color:#fff;margin:14px 0">Order Placed!</h1><p>Your order <b style="color:#fff">${r[1]}</b> has been confirmed.</p><br><a class="btn" href="#/orders">Track Order</a> <a class="btn o" href="#/">Continue Shopping</a></div>`}
 function wishP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Wishlist</h1>${wish.length?`<div class="grid">${wish.map(i=>card(find(i))).join("")}</div>`:`<div class="emp">Your wishlist is empty. <br><br><a class="btn" href="#/categories">Browse Products</a></div>`}`}
 function ordP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Orders</h1><div class="bx">${orders.length?`<table class="tbl"><tr><th>Order</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th></tr>${orders.map(o=>`<tr><td>${o.id}</td><td>${o.d}</td><td>${o.n}</td><td>${o.pay}</td><td>${fmt(o.t)}</td><td><span class="pill">${o.st}</span></td></tr>`).join("")}</table>`:`<div class="emp">No orders yet.<br><br><a class="btn" href="#/categories">Start Shopping</a></div>`}</div>`}
-function profP(){const u=ld("al_user",{n:"Shoaib Khan",e:"shoaib@example.com",p:"+92 300 0000000"});window.saveU=()=>{sv("al_user",{n:$("#un").value,e:$("#ue").value,p:$("#up").value});toast("Profile updated")};
+function profP(){const u=ld("al_user",{n:"Shoaib Khan",e:"shoaib@example.com",p:"+92 300 0000000"});window.saveU=()=>{const nu={n:$("#un").value,e:$("#ue").value,p:$("#up").value};sv("al_user",nu);upUser(nu);toast("Profile updated")};const me=ld("al_users",[]).find(a=>a.id==ld("al_uid",null))||{};
 return `<div class="pf"><div class="bx menu"><div class="av">${u.n[0]}</div><h3 style="text-align:center;margin-bottom:12px">${u.n}</h3><a href="#/profile">My Profile</a><a href="#/orders">My Orders</a><a href="#/wishlist">Wishlist</a><a href="#/cart">My Cart</a><a href="#/help">Help and Support</a></div>
-<div class="bx"><h3>My Profile</h3><div class="f2"><div><label>Full Name</label><input id="un" value="${u.n}"></div><div><label>Email</label><input id="ue" value="${u.e}"></div><div><label>Phone</label><input id="up" value="${u.p}"></div><div><label>Saved Addresses</label><input value="${addrs.length}" disabled></div></div><br><button class="btn" onclick="saveU()">Save Changes</button></div></div>`}
-function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better.</p></div>${feat()}`}
-function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days.</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
-loadAdminStore();
-addEventListener("storage",e=>{if(e.key==="al_db"){loadAdminStore();route()}});
+<div class="bx"><h3>My Profile</h3><div class="f2"><div><label>Full Name</label><input id="un" value="${u.n}"></div><div><label>Email</label><input id="ue" value="${u.e}"></div><div><label>Phone</label><input id="up" value="${u.p}"></div><div><label>Saved Addresses</label><input value="${addrs.length}" disabled></div><div><label>Reward Points</label><input value="${me.rw||0}" disabled></div><div><label>Gifts</label><input value="${(me.gifts||[]).join(', ').replace(/\"/g,'')||'-'}" disabled></div></div><br><button class="btn" onclick="saveU()">Save Changes</button></div></div>`}
+function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">${SITE.about||"ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better."}</p></div>${feat()}`}
+function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">${SITE.help||"Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days."}</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
+
+const SITE0={name:"ALMARI",tag:"Shop Smart - Live Better",top:"Free Shipping on All Orders | 24/7 Customer Support | Secure Payments",code:"WELCOME20",pct:20,offer:"Special Offer: Get <span>50% OFF</span> on Your First Order",about:"",help:"",bg:"",p:"#7c3aed",p2:"#a855f7"};
+let SITE=Object.assign({},SITE0);
+const DEF={P:P.map(x=>x.slice()),CATS:CATS.map(x=>x.slice()),SL:SL.map(x=>x.slice())};
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function upUser(u){const L=ld("al_users",[]),id=ld("al_uid",null)||("U"+Date.now());sv("al_uid",id);let x=L.find(a=>a.id==id);if(!x){x={id,rw:0,gifts:[],d:new Date().toLocaleDateString()};L.push(x)}Object.assign(x,{n:u.n,e:u.e,p:u.p});sv("al_users",L)}
+function theme(){const r=document.documentElement.style,b=document.body.style,on=!!SITE.bg;
+r.setProperty("--p",SITE.p);r.setProperty("--p2",SITE.p2);
+b.backgroundImage=on?`linear-gradient(#07041a99,#07041a99),url("${U(SITE.bg)}")`:"";b.backgroundSize=on?"cover":"";b.backgroundAttachment=on?"fixed":"";b.backgroundPosition=on?"center":"";
+document.title=SITE.name+" - "+SITE.tag;
+const l=document.querySelector(".hd .logo div");if(l)l.innerHTML=esc(SITE.name)+"<small>"+esc(SITE.tag)+"</small>";
+const t=document.querySelector(".top .w span");if(t)t.textContent=SITE.top}
+function applyDB(){const d=ld("al_db",null);
+if(d){P=(d.P||[]).filter(p=>!p[10]);CATS=d.CATS||[];SL=(d.SL&&d.SL.length)?d.SL:DEF.SL;SITE=Object.assign({},SITE0,d.site||{})}
+P.forEach(p=>{p.disc=p[4]>0?Math.max(0,Math.round((1-p[5]/p[4])*100)):0});
+cart=cart.filter(c=>find(c.id));wish=wish.filter(i=>find(i));theme()}
+if(!ld("al_db",null))sv("al_db",{P:DEF.P,CATS:DEF.CATS,SL:DEF.SL,site:{}});
+if(!ld("al_uid",null))upUser(ld("al_user",{n:"Shoaib Khan",e:"shoaib@example.com",p:"+92 300 0000000"}));
+applyDB();
+addEventListener("storage",e=>{if(e.key=="al_db"||e.key=="al_users"){applyDB();route()}});
 addEventListener("hashchange",route);route();
 </script></body></html>
