@@ -71,7 +71,7 @@ const $=s=>document.querySelector(s),rd=(k,d)=>{try{return JSON.parse(localStora
 const fmt=n=>"PKR "+Number(n).toLocaleString("en-US");
 const DS={name:"ALMARI",tag:"Shop Smart - Live Better",top:"Free Shipping on All Orders | 24/7 Customer Support | Secure Payments",code:"WELCOME20",pct:20,offer:"Special Offer: Get <span>50% OFF</span> on Your First Order",about:"",help:"",bg:"1446776811953-b23d57bd21aa",p:"#7c3aed",p2:"#a855f7"};
 const U=id=>/^(https?:|data:|\/|\.)/.test(id)?id:`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
-let DB=null,tab="dash";const TABS=[["dash","Dashboard"],["prod","Products"],["cat","Categories"],["slide","Hero Slides"],["site","Site Settings"],["ord","Orders"],["data","Backup and Reset"]];
+let DB=null,tab="dash";const TABS=[["dash","Dashboard"],["prod","Products"],["cat","Categories"],["slide","Hero Slides"],["media","Image Library"],["site","Site Settings"],["ord","Orders"],["data","Backup and Reset"]];
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2000)}
 function lgin(){const pw=rd("al_admin_pw","admin123");if($("#lu").value=="admin"&&$("#lp").value==pw){sessionStorage.setItem("al_in","1");if(window.__nexoraSyncState&&window.__nexoraSyncState.ready)boot();else{$("#syncStatus").textContent="Waiting for database…";toast("Database is loading. Please wait.")}}else alert("Wrong username or password")}
 function logout(){sessionStorage.removeItem("al_in");location.reload()}
@@ -81,7 +81,15 @@ async function saveAllChanges(){if(!DB||!adminDirty){toast("There are no pending
 function boot(){if(!window.__nexoraSyncState||!window.__nexoraSyncState.ready){$("#syncStatus").textContent="Waiting for database…";return}$("#login").style.display="none";DB=rd("al_db",null);if(!DB||typeof DB!=="object"){DB={};noDB=1}if(!Array.isArray(DB.P))DB.P=[];if(!Array.isArray(DB.CATS))DB.CATS=[];if(!Array.isArray(DB.SL))DB.SL=[];DB.site=Object.assign({},DS,DB.site&&typeof DB.site==="object"?DB.site:{});$("#adminBrand").textContent=DB.site.name||"ALMARI";$("#syncStatus").textContent="Database connected";go(tab)}
 let noDB=0;
 function go(t){tab=t;$("#menu").innerHTML=TABS.map(x=>`<button class="${x[0]==t?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");$("#m").innerHTML=V[t]()}
-function img(id){return `<img class="th" src="${U(id)}" onerror="this.style.opacity=.3">`}
+function img(id){return id?`<img class="th" src="${U(id)}" onerror="this.style.opacity=.3">`:"<div class='th' style='display:grid;place-items:center;color:var(--m);font-size:11px'>No image</div>"}
+function removeMediaImage(type,i){if(!confirm("Remove only this image? The product, category, slide or site setting will NOT be deleted."))return;
+if(type==="product"&&DB.P[i])DB.P[i][8]="";
+else if(type==="category"&&DB.CATS[i])DB.CATS[i][2]="";
+else if(type==="slide-main"&&DB.SL[i])DB.SL[i][4]="";
+else if(type==="slide-heading"&&DB.SL[i])DB.SL[i][5]="";
+else if(type==="site-bg"&&DB.site)DB.site.bg="";
+save("Selected image removal staged");go("media");
+}
 /* ---------- Dashboard ---------- */
 const V={};
 V.dash=()=>{const O=rd("al_ord",[]),S=rd("al_stats",{}),L=rd("al_log",[]),C=rd("al_cart",[]),W=rd("al_wish",[]),rev=O.filter(o=>o.st!="Cancelled").reduce((a,o)=>a+o.t,0),views=Object.values(S).reduce((a,b)=>a+b,0),mx=Math.max(1,...Object.values(S));
@@ -91,6 +99,13 @@ return `${noDB&&!DB.P.length?`<div class="bx" style="border-color:var(--y)">No s
 <div class="g2"><div class="bx"><h3>Most Visited Pages</h3>${top.map(x=>`<div class="row"><span>${x[0]}</span><div class="bar" style="width:${x[1]/mx*100}%"></div><b>${x[1]}</b></div>`).join("")||"<p style='color:var(--m)'>No visits yet.</p>"}</div>
 <div class="bx"><h3>Live Activity</h3><div class="lg">${L.map(e=>`<div><span>${new Date(e.t).toLocaleTimeString()}</span><i>${e.k}</i>${e.d}</div>`).join("")||"<p style='color:var(--m)'>No activity yet.</p>"}</div></div></div>
 <div class="bx"><h3>Recent Orders</h3>${ordTbl(O.slice(0,5),0)}</div>`};
+/* ---------- Image Library ---------- */
+V.media=()=>{const items=[];
+DB.P.forEach((p,i)=>{if(p[8])items.push({type:"product",index:i,title:p[1]||"Product "+(i+1),kind:"Product photo",value:p[8]})});
+DB.CATS.forEach((c,i)=>{if(c[2])items.push({type:"category",index:i,title:c[0]||"Category "+(i+1),kind:"Category photo",value:c[2]})});
+DB.SL.forEach((sl,i)=>{if(sl[4])items.push({type:"slide-main",index:i,title:sl[0]||"Hero slide "+(i+1),kind:"Main slide image",value:sl[4]});if(sl[5])items.push({type:"slide-heading",index:i,title:sl[1]||"Hero slide "+(i+1),kind:"Shared heading image",value:sl[5]})});
+if(DB.site&&DB.site.bg)items.push({type:"site-bg",index:0,title:"Website background",kind:"Site background image",value:DB.site.bg});
+return `<h1>Image Library (${items.length})</h1><div class="bx"><b>Manage existing images</b><p style="color:var(--m);margin-top:8px;line-height:1.6">All images currently assigned to products, categories, hero slides and the website background are listed here. You can preview them and remove an image without deleting its product, category, slide or any other content. Nothing is removed until you press the Remove Image button and confirm.</p></div>${items.length?`<div class="g2">${items.map(x=>`<div class="pr"><div>${img(x.value)}</div><div style="flex:1"><b>${x.title}</b><p style="color:var(--m);font-size:12px;margin:5px 0 12px">${x.kind}</p><button class="btn d s" onclick="removeMediaImage('${x.type}',${x.index})">Remove Image Only</button></div></div>`).join("")}</div>`:`<div class="bx" style="text-align:center;color:var(--m)">No assigned images were found.</div>`}<div class="bx"><small style="color:var(--m)">After removing an image, press the fixed Save All Changes button at the bottom to publish the change to the shared database.</small></div>`};
 /* ---------- Products ---------- */
 V.prod=()=>`<h1>Products (${DB.P.length})</h1><button class="btn" onclick="addP()">+ Add New Product</button><br><br>${DB.P.map((p,i)=>`<div class="pr ${p[10]?"h":""}"><div>${img(p[8])}<br><label style="margin-top:6px">Upload photo</label><input type="file" accept="image/*" onchange="upl(this,f=>{DB.P[${i}][8]=f;save();go('prod')})" style="padding:4px;font-size:11px"></div>
 <div><div class="g3"><div><label>Name</label><input value="${p[1].replace(/"/g,"&quot;")}" onchange="DB.P[${i}][1]=this.value;save()"></div>
