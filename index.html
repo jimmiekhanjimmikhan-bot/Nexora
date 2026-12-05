@@ -121,9 +121,45 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
   const analytics = getAnalytics(app);
 </script>
 <script>
+
+/* Nexora shared Firebase Realtime Database bridge */
+(function(){
+  const endpoint="https://nexora-79c9e-default-rtdb.firebaseio.com/nexoraData.json";
+  let ready=false, applying=false, last="";
+  const nativeSet=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+    nativeSet.call(this,key,value);
+    if(this===localStorage && String(key).startsWith("al_") && ready && !applying){
+      let parsed=value; try{parsed=JSON.parse(value)}catch(e){}
+      fetch(endpoint,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[key]:parsed})})
+        .then(r=>{if(!r.ok)throw Error("Firebase write failed: "+r.status)})
+        .catch(e=>console.error("Nexora database write:",e));
+    }
+  };
+  async function pull(){
+    try{
+      const res=await fetch(endpoint,{cache:"no-store"});
+      if(!res.ok)throw Error("Firebase read failed: "+res.status);
+      const data=await res.json()||{};
+      const snapshot=JSON.stringify(data);
+      if(snapshot!==last){
+        applying=true;
+        Object.entries(data).forEach(([k,v])=>{
+          if(k.startsWith("al_"))nativeSet.call(localStorage,k,JSON.stringify(v));
+        });
+        applying=false; last=snapshot;
+        if(typeof window.__nexoraRemoteUpdate==="function")window.__nexoraRemoteUpdate(data);
+      }
+      ready=true;
+    }catch(e){applying=false;console.error("Nexora database sync:",e)}
+  }
+  pull(); setInterval(pull,3000);
+  window.__nexoraFirebase={pull,endpoint};
+})();
+
 const U=(id)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
-const CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
-const P=[
+let CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
+let P=[
 [1,"AirPods Pro Wireless Earbuds","Electronics","Apple",39999,24999,4.8,6200,"1600294037681-c80b4cb5b434","Active noise cancellation, transparent mode and all-day battery in a pocket-sized case."],
 [2,"iPhone 16 Pro 256GB","Electronics","Apple",299999,249999,4.9,6000,"1511707171634-5f897ff02aa9","Flagship smartphone with pro camera system, stunning display and ultra-fast chip."],
 [3,"Smart Watch Fitness Tracker","Electronics","Xiaomi",9999,6499,4.7,5240,"1523275335684-37898b6baf30","Track your health, live a healthier life. Heart rate, sleep tracking, 100+ sports modes."],
@@ -141,6 +177,8 @@ const P=[
 [15,"Pro Football Size 5","Sports","Nike",4999,3299,4.6,1800,"1614632537190-23e4146777db","Durable match-quality football with excellent grip."],
 [16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
 P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
+// Seed the shared catalog once so the admin panel starts with the demo products.
+try{const saved=JSON.parse(localStorage.getItem("al_db")||"null");if(!saved||!Array.isArray(saved.P)||!saved.P.length){localStorage.setItem("al_db",JSON.stringify({P,CATS,SL:[],site:{}}));}}catch(e){}
 const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=ld("al_cart",[{id:1,q:1,s:1},{id:2,q:1,s:1},{id:3,q:1,s:1}]),wish=ld("al_wish",[3,9]),orders=ld("al_ord",[]),promo=ld("al_promo",""),
@@ -230,7 +268,7 @@ ${addrs.map((a,i)=>`<div class="ad ${sel==i?"on":""}" onclick="sel=${i};step=Mat
 <div><span>Subtotal</span><b style="color:#fff">${fmt(T.sub)}</b></div><div><span>Discount</span><b style="color:var(--g)">- ${fmt(T.d)}</b></div><div><span>Shipping</span><b style="color:#fff">PKR 0</b></div><div class="tt"><span>Total:</span><b>${fmt(T.t)}</b></div>
 <button class="btn" style="width:100%;justify-content:center;margin-top:10px;padding:15px" onclick="place()">${IC.lk} Place Order ${IC.ar}</button><p style="text-align:center;font-size:12px;color:var(--m);margin-top:10px">100% Secure and Safe Payment</p></div></div>`}
 function na(){const a=prompt("Full address (street, city)");if(a){addrs.push({t:"Other",n:"Shoaib Khan",a:a,c:"Pakistan"});sv("al_addr",addrs);route()}}
-function place(){const T=tot(),id="ALM"+Date.now().toString().slice(-6);orders.unshift({id,d:new Date().toLocaleDateString(),t:T.t,n:T.it.length,pay,st:"Processing"});sv("al_ord",orders);cart=cart.filter(c=>!c.s);promo="";sv("al_promo","");step=1;badges();location.hash="#/success/"+id}
+function place(){const T=tot(),id="ALM"+Date.now().toString().slice(-6),u=ld("al_user",{}),a=addrs[sel]||{},items=T.it.map(x=>x.p[1]+" × "+x.q).join(", ");orders=ld("al_ord",[]);orders.unshift({id,d:new Date().toLocaleDateString(),t:T.t,n:T.it.length,items,cust:a.n||u.n||"Guest",email:u.e||"",phone:u.p||"",addr:[a.a,a.c].filter(Boolean).join(", "),pay,st:"Processing"});sv("al_ord",orders);cart=cart.filter(c=>!c.s);promo="";sv("al_promo","");step=1;badges();location.hash="#/success/"+id}
 function success(r){return `<div class="emp"><svg viewBox="0 0 24 24" style="width:90px;height:90px;color:var(--g);filter:drop-shadow(0 0 16px var(--g))"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><h1 style="font-size:36px;color:#fff;margin:14px 0">Order Placed!</h1><p>Your order <b style="color:#fff">${r[1]}</b> has been confirmed.</p><br><a class="btn" href="#/orders">Track Order</a> <a class="btn o" href="#/">Continue Shopping</a></div>`}
 function wishP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Wishlist</h1>${wish.length?`<div class="grid">${wish.map(i=>card(find(i))).join("")}</div>`:`<div class="emp">Your wishlist is empty. <br><br><a class="btn" href="#/categories">Browse Products</a></div>`}`}
 function ordP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Orders</h1><div class="bx">${orders.length?`<table class="tbl"><tr><th>Order</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th></tr>${orders.map(o=>`<tr><td>${o.id}</td><td>${o.d}</td><td>${o.n}</td><td>${o.pay}</td><td>${fmt(o.t)}</td><td><span class="pill">${o.st}</span></td></tr>`).join("")}</table>`:`<div class="emp">No orders yet.<br><br><a class="btn" href="#/categories">Start Shopping</a></div>`}</div>`}
@@ -239,5 +277,6 @@ return `<div class="pf"><div class="bx menu"><div class="av">${u.n[0]}</div><h3 
 <div class="bx"><h3>My Profile</h3><div class="f2"><div><label>Full Name</label><input id="un" value="${u.n}"></div><div><label>Email</label><input id="ue" value="${u.e}"></div><div><label>Phone</label><input id="up" value="${u.p}"></div><div><label>Saved Addresses</label><input value="${addrs.length}" disabled></div></div><br><button class="btn" onclick="saveU()">Save Changes</button></div></div>`}
 function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better.</p></div>${feat()}`}
 function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days.</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
+window.__nexoraRemoteUpdate=(data)=>{if(data.al_db&&Array.isArray(data.al_db.P)){P=data.al_db.P;CATS=data.al_db.CATS||CATS;P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});}if(data.al_ord)orders=data.al_ord;if(typeof route==="function")route();};
 addEventListener("hashchange",route);route();
 </script></body></html>
