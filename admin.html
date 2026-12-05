@@ -27,8 +27,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:p 1.5s infinite;margin-right:6px}@keyframes p{50%{opacity:.3}}
 #login{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9}#login div{background:var(--card);border:1px solid var(--p2);padding:30px;border-radius:18px;width:340px;box-shadow:0 0 40px #7c3aed88}
 #toast{position:fixed;right:20px;bottom:20px;background:linear-gradient(135deg,var(--p),var(--b));padding:12px 20px;border-radius:12px;display:none;z-index:99}
-#menu{display:flex;flex-direction:column;width:100%;gap:4px}#menu button{width:100%;white-space:normal;display:block}aside>button{width:100%}
-@media(max-width:800px){.app{display:block}aside{position:relative;height:auto;display:block;width:100%;padding:14px 12px}#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#menu button{width:100%;margin:0;padding:10px 8px;font-size:13px}aside>button{width:100%;margin-top:10px!important}main{padding:16px;min-width:0;overflow-x:auto}.g2{grid-template-columns:1fr}table{min-width:620px}}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap}aside button{width:auto}.g2{grid-template-columns:1fr}}
 </style></head><body>
 <div id="login"><div><h2 style="margin-bottom:6px">ALMARI Admin</h2><p style="color:var(--m);margin-bottom:14px;font-size:13px">Sign in to manage your store</p><label>Username</label><input id="lu" value="admin"><br><br><label>Password (default: admin123)</label><input id="lp" type="password" onkeydown="if(event.key=='Enter')lgin()"><br><br><button class="btn" style="width:100%" onclick="lgin()">Login</button></div></div>
 <div class="app"><aside><h2>ALMARI</h2><small>Admin Panel</small><div id="menu"></div><button onclick="logout()" style="margin-top:20px">Logout</button></aside><main id="m"></main></div><div id="toast"></div>
@@ -99,7 +98,7 @@ function logout(){sessionStorage.removeItem("al_in");location.reload()}
 function save(m){if(wr("al_db",DB))toast(m||"Saved to shared database") }
 function boot(){$("#login").style.display="none";DB=rd("al_db",null);if(!DB||typeof DB!=="object"){DB={};noDB=1}if(!Array.isArray(DB.P))DB.P=[];if(!Array.isArray(DB.CATS))DB.CATS=[];if(!Array.isArray(DB.SL))DB.SL=[];DB.site=Object.assign({},DS,DB.site&&typeof DB.site==="object"?DB.site:{});go(tab)}
 let noDB=0;
-function go(t){if(!Object.prototype.hasOwnProperty.call(V,t)||typeof V[t]!=="function"){toast("Section unavailable");return}tab=t;const menu=$("#menu");menu.innerHTML="";TABS.forEach(x=>{const b=document.createElement("button");b.type="button";b.className=x[0]===t?"on":"";b.textContent=x[1];b.addEventListener("click",()=>go(x[0]));menu.appendChild(b)});try{$("#m").innerHTML=V[t]()}catch(e){console.error("Admin section error",e);$("#m").textContent="This section could not be opened. Refresh and try again."}}
+function go(t){tab=t;$("#menu").innerHTML=TABS.map(x=>`<button class="${x[0]==t?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");$("#m").innerHTML=V[t]()}
 function img(id){return `<img class="th" src="${U(id)}" onerror="this.style.opacity=.3">`}
 /* ---------- Dashboard ---------- */
 const V={};
