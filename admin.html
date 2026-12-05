@@ -51,6 +51,42 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
   const analytics = getAnalytics(app);
 </script>
 <script>
+
+/* Nexora shared Firebase Realtime Database bridge */
+(function(){
+  const endpoint="https://nexora-79c9e-default-rtdb.firebaseio.com/nexoraData.json";
+  let ready=false, applying=false, last="";
+  const nativeSet=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+    nativeSet.call(this,key,value);
+    if(this===localStorage && String(key).startsWith("al_") && ready && !applying){
+      let parsed=value; try{parsed=JSON.parse(value)}catch(e){}
+      fetch(endpoint,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[key]:parsed})})
+        .then(r=>{if(!r.ok)throw Error("Firebase write failed: "+r.status)})
+        .catch(e=>console.error("Nexora database write:",e));
+    }
+  };
+  async function pull(){
+    try{
+      const res=await fetch(endpoint,{cache:"no-store"});
+      if(!res.ok)throw Error("Firebase read failed: "+res.status);
+      const data=await res.json()||{};
+      const snapshot=JSON.stringify(data);
+      if(snapshot!==last){
+        applying=true;
+        Object.entries(data).forEach(([k,v])=>{
+          if(k.startsWith("al_"))nativeSet.call(localStorage,k,JSON.stringify(v));
+        });
+        applying=false; last=snapshot;
+        if(typeof window.__nexoraRemoteUpdate==="function")window.__nexoraRemoteUpdate(data);
+      }
+      ready=true;
+    }catch(e){applying=false;console.error("Nexora database sync:",e)}
+  }
+  pull(); setInterval(pull,3000);
+  window.__nexoraFirebase={pull,endpoint};
+})();
+
 const $=s=>document.querySelector(s),rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return 1}catch(e){alert("Storage full. Use smaller images or image URLs.");return 0}};
 const fmt=n=>"PKR "+Number(n).toLocaleString("en-US");
 const DS={name:"ALMARI",tag:"Shop Smart - Live Better",top:"Free Shipping on All Orders | 24/7 Customer Support | Secure Payments",code:"WELCOME20",pct:20,offer:"Special Offer: Get <span>50% OFF</span> on Your First Order",about:"",help:"",bg:"1446776811953-b23d57bd21aa",p:"#7c3aed",p2:"#a855f7"};
@@ -59,7 +95,7 @@ let DB=null,tab="dash";const TABS=[["dash","Dashboard"],["prod","Products"],["ca
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2000)}
 function lgin(){const pw=rd("al_admin_pw","admin123");if($("#lu").value=="admin"&&$("#lp").value==pw){sessionStorage.setItem("al_in","1");boot()}else alert("Wrong username or password")}
 function logout(){sessionStorage.removeItem("al_in");location.reload()}
-function save(m){if(wr("al_db",DB))toast(m||"Saved. Store updated")}
+function save(m){if(wr("al_db",DB))toast(m||"Saved to shared database") }
 function boot(){$("#login").style.display="none";DB=rd("al_db",null);if(!DB){DB={P:[],CATS:[],SL:[],site:{}};noDB=1}DB.site=Object.assign({},DS,DB.site);go(tab)}
 let noDB=0;
 function go(t){tab=t;$("#menu").innerHTML=TABS.map(x=>`<button class="${x[0]==t?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");$("#m").innerHTML=V[t]()}
@@ -102,12 +138,13 @@ V.site=()=>`<h1>Site Settings</h1><div class="bx"><h3>Brand and Header</h3><div 
 /* ---------- Orders ---------- */
 function ordTbl(O,ed){return O.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th>${ed?"<th></th>":""}</tr>${O.map(o=>{const i=rd("al_ord",[]).findIndex(x=>x.id==o.id);return `<tr><td>${o.id}<br><small style="color:var(--m)">${o.d}</small></td><td>${o.cust||"-"}<br><small style="color:var(--m)">${o.addr||""}</small></td><td style="max-width:260px">${o.items||o.n+" items"}</td><td>${fmt(o.t)}</td><td>${o.pay}</td><td>${ed?`<select onchange="os(${i},this.value)">${["Processing","Shipped","Delivered","Cancelled"].map(s=>`<option ${s==o.st?"selected":""}>${s}</option>`).join("")}</select>`:o.st}</td>${ed?`<td><button class="btn d s" onclick="od(${i})">X</button></td>`:""}</tr>`}).join("")}</table>`:"<p style='color:var(--m)'>No orders yet.</p>"}
 V.ord=()=>`<h1>Orders</h1><div class="bx">${ordTbl(rd("al_ord",[]),1)}</div>`;
-function os(i,v){const O=rd("al_ord",[]);O[i].st=v;wr("al_ord",O);toast("Order status updated")}function od(i){if(!confirm("Delete order?"))return;const O=rd("al_ord",[]);O.splice(i,1);wr("al_ord",O);go("ord")}
+function os(i,v){const O=rd("al_ord",[]);O[i].st=v;wr("al_ord",O);toast("Order status updated") }function od(i){if(!confirm("Delete order?"))return;const O=rd("al_ord",[]);O.splice(i,1);wr("al_ord",O);go("ord")}
 /* ---------- Data ---------- */
 V.data=()=>`<h1>Backup and Reset</h1><div class="bx"><h3>Export / Import</h3><p style="color:var(--m);margin-bottom:12px;font-size:14px">Backup store data to move it to another browser or server.</p><button class="btn" onclick="ex()">Download Backup (JSON)</button> <input id="im" type="file" accept=".json" style="display:none" onchange="imp(this)"><button class="btn o" onclick="$('#im').click()">Import Backup</button></div>
 <div class="bx"><h3>Clear Data</h3><button class="btn o" onclick="wr('al_log',[]);wr('al_stats',{});toast('Activity cleared');go('data')">Clear Activity and Page Views</button> <button class="btn o" onclick="if(confirm('Delete all orders?')){wr('al_ord',[]);go('data')}">Clear Orders</button> <button class="btn d" onclick="if(confirm('Reset everything to defaults?')){['al_db','al_cart','al_wish','al_ord','al_log','al_stats','al_promo'].forEach(k=>localStorage.removeItem(k));alert('Reset done. Open index.html once to reload defaults.');location.reload()}">Reset Entire Store</button></div>`;
 function ex(){const b=new Blob([JSON.stringify({db:DB,ord:rd("al_ord",[])})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="almari-backup.json";a.click()}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);DB=d.db;wr("al_db",DB);if(d.ord)wr("al_ord",d.ord);toast("Imported");boot()}catch(e){alert("Invalid file")}};r.readAsText(f)}
+window.__nexoraRemoteUpdate=(data)=>{if(data.al_db&&data.al_db!==DB){DB=data.al_db;DB.site=Object.assign({},DS,DB.site);if(sessionStorage.getItem("al_in"))go(tab);}if(data.al_ord&&sessionStorage.getItem("al_in")&&(tab==="ord"||tab==="dash"))go(tab);};
 /* live refresh */
 addEventListener("storage",e=>{if(tab=="dash"||(tab=="ord"&&e.key=="al_ord"))go(tab)});
 setInterval(()=>{if(tab=="dash"&&sessionStorage.getItem("al_in")&&!document.activeElement.matches("input,textarea,select"))go("dash")},4000);
