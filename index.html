@@ -19,12 +19,14 @@ header{position:sticky;top:0;z-index:50;background:#0a0526ee;backdrop-filter:blu
 .ic{display:flex;gap:18px;margin-left:auto}.ic a{position:relative;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
 .bd{position:absolute;top:-6px;right:-2px;background:var(--r);border-radius:50%;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
 nav{display:flex;gap:6px;padding-bottom:10px;overflow-x:auto;align-items:center}
+.menu-toggle{display:none;margin-left:auto;width:42px;height:42px;border:1px solid var(--bd);border-radius:11px;background:#1a1055;align-items:center;justify-content:center;font-size:23px}
+@media(max-width:900px){.hd{flex-wrap:wrap}.menu-toggle{display:flex}.hd .ic{order:4;width:100%;justify-content:space-around;margin:4px 0 0}.hd .sr{display:none}header nav{display:none;flex-direction:column;align-items:stretch;overflow:visible;padding:10px 0 14px}header.nav-open nav{display:flex}header nav a{width:100%;padding:12px 14px}.heading-row{gap:8px}.slide{padding:0 54px 0 24px}}
 nav a{padding:8px 14px;border-radius:10px;font-size:14px;white-space:nowrap;transition:.25s}nav a:hover,nav a.on{background:#2a1a7a;box-shadow:0 0 12px #7c3aed66}
 nav .all{background:linear-gradient(135deg,var(--p),var(--p2));font-weight:600}
 main{padding:22px 0 40px;animation:fade .5s}
 .hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--bd);min-height:340px;background-image:linear-gradient(rgba(7,4,26,.38),rgba(7,4,26,.52)),var(--nexora-bg-image,none),linear-gradient(120deg,#1a0a5e,#4c1d95 60%,#1e3a8a);background-size:cover;background-position:center;display:flex;align-items:center}
 .slide{position:absolute;inset:0;display:flex;align-items:center;padding:0 60px;opacity:0;transition:opacity .8s;gap:30px}
-.slide.on{opacity:1}.slide>div{flex:1;z-index:1}.slide>img{flex:1;max-width:46%;height:90%;object-fit:cover;border-radius:20px;box-shadow:0 0 50px #a855f799;animation:float 4s infinite ease-in-out}.slide .heading-art{display:inline-block;width:76px;height:76px;max-width:none;max-height:76px;object-fit:cover;border-radius:14px;vertical-align:middle;margin-left:14px;box-shadow:0 0 22px #a855f799;animation:none;flex:none}
+.slide.on{opacity:1}.slide>div{flex:1;z-index:1}.slide>img{flex:1;max-width:46%;height:90%;object-fit:cover;border-radius:20px;box-shadow:0 0 50px #a855f799;animation:float 4s infinite ease-in-out}.heading-row{display:flex;align-items:center;gap:18px;max-width:100%}.heading-row h1{flex:1;min-width:0}.slide .heading-art{display:block;width:clamp(58px,10vw,112px);height:clamp(58px,10vw,112px);max-width:none;max-height:none;object-fit:cover;border-radius:16px;box-shadow:0 0 22px #a855f799;animation:none;flex:none}
 .tag{display:inline-block;background:#2a1a7a;border:1px solid var(--p2);padding:6px 14px;border-radius:20px;font-size:13px;margin-bottom:14px}
 h1{font-size:clamp(30px,5vw,56px);line-height:1.05;font-weight:800}h1 em{font-style:normal;background:linear-gradient(90deg,var(--p2),var(--b));-webkit-background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--p),var(--p2));padding:12px 24px;border-radius:12px;font-weight:600;transition:.25s;box-shadow:0 0 16px #7c3aed88}
@@ -84,7 +86,7 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes slide{from{transform:translateX(100%);opacity:0}}
 @keyframes float{50%{transform:translateY(-12px)}}@keyframes pulse{50%{box-shadow:0 0 32px var(--p2)}}@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .rv{opacity:0;transform:translateY(24px);transition:.6s}.rv.in{opacity:1;transform:none}
-@media(max-width:900px){.lay,.pd,.cl,.pf{grid-template-columns:1fr}.fl{position:static}.ci{grid-template-columns:20px 70px 1fr 40px}.ci>:nth-child(4),.ci>:nth-child(5){grid-column:3/4}.slide>img{display:none}.slide .heading-art{display:inline-block;width:54px;height:54px}.slide{padding:0 24px}footer .w{grid-template-columns:1fr 1fr}.sr{display:none}.stp{gap:20px}}
+@media(max-width:900px){.lay,.pd,.cl,.pf{grid-template-columns:1fr}.fl{position:static}.ci{grid-template-columns:20px 70px 1fr 40px}.ci>:nth-child(4),.ci>:nth-child(5){grid-column:3/4}.slide>img{display:none}.slide .heading-art{display:block;width:58px;height:58px}.slide{padding:0 24px}footer .w{grid-template-columns:1fr 1fr}.sr{display:none}.stp{gap:20px}}
 </style></head><body>
 <div class="top"><div class="w"><span>Free Shipping on All Orders | 24/7 Customer Support | Secure Payments</span><span>English | PKR</span></div></div>
 <header><div class="w"><div class="hd">
@@ -92,7 +94,7 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
 <div class="sr"><input id="q" placeholder="Search for products, brands and more..."><button onclick="doSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
 <div class="ic"><a href="#/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
 <a href="#/wishlist"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Wishlist<span class="bd" id="wc">0</span></a>
-<a href="#/cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Cart<span class="bd" id="cc">0</span></a></div></div>
+<a href="#/cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Cart<span class="bd" id="cc">0</span></a></div><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" onclick="toggleMobileNav()">☰</button></div>
 <nav id="nav"></nav></div></header>
 <main><div class="w" id="app"></div></main>
 <footer><div class="w"><div><div class="logo" style="font-size:22px">ALMARI</div><p style="margin-top:8px">Shop Smart - Live Better. Premium products at unbeatable prices across Pakistan.</p></div>
@@ -179,7 +181,9 @@ function R(){return location.hash.replace("#/","").split("?")[0].split("/")}
 function doSearch(){F.q=$("#q").value.trim();F.cat=[];location.hash="#/categories"; if(R()[0]=="categories")route()}
 $("#q").addEventListener("keydown",e=>e.key=="Enter"&&doSearch());
 let slideT,cdT;
+function toggleMobileNav(){const h=document.querySelector("header"),b=$("#menuToggle");if(!h||!b)return;const open=h.classList.toggle("nav-open");b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");b.textContent=open?"×":"☰"}
 function route(){clearInterval(slideT);clearInterval(cdT);const r=R(),h=location.hash;
+const header=document.querySelector("header");if(header)header.classList.remove("nav-open");const menuButton=$("#menuToggle");if(menuButton){menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰"}
 $("#nav").innerHTML=`<a class="all" href="#/categories">All Categories</a>`+NAV.map(n=>`<a href="${n[1]}" class="${h==n[1]||(n[1]=="#/"&&(h==""||h=="#/"))?"on":""}">${n[0]}</a>`).join("");
 const v={"":home,categories:cats,deals:deals,product:prod,cart:cartP,checkout:checkout,wishlist:wishP,orders:ordP,profile:profP,about:about,help:help,success:success}[r[0]]||home;
 $("#app").innerHTML=v(r);window.scrollTo(0,0);badges();obs();if(r[0]=="categories"||h.includes("?")&&r[0]=="categories"){}}
@@ -191,7 +195,7 @@ setTimeout(up,0);cdT=setInterval(up,1000);return`<div class="timer"></div>`}
 const DEFAULT_SL=[["Mega Sale Live Now","Shop Smarter","Live Better","Discover the best products at unbeatable prices","1505740420928-5e560c06d30e"],["Biggest Sale of the Year","Shop More.","Save More.","Premium Quality Products at Unbeatable Prices","1542291026-7eec264c27ff"],["New Arrivals","Smart Tech","Smart Life","Latest gadgets with up to 70% OFF","1523275335684-37898b6baf30"]];
 let SL=(()=>{const d=ld("al_db",null);return d&&Array.isArray(d.SL)&&d.SL.length?d.SL:DEFAULT_SL})();
 function home(){let i=0;setTimeout(()=>{const s=document.querySelectorAll(".slide"),d=document.querySelectorAll(".dots i");const go=n=>{i=(n+s.length)%s.length;s.forEach((e,k)=>e.classList.toggle("on",k==i));d.forEach((e,k)=>e.classList.toggle("on",k==i))};window.go=go;window.cur=()=>i;d.forEach((e,k)=>e.onclick=()=>go(k));slideT=setInterval(()=>go(i+1),4500)},0);
-return `<section class="hero">${SL.map((s,k)=>`<div class="slide ${k?"":"on"}"><div><span class="tag">${s[0]}</span><h1>${s[1]}<br><em>${s[2]}</em>${s[5]?`<img class="heading-art" src="${U(s[5])}" alt="Heading image">`:""}</h1><p style="margin:14px 0 20px;color:var(--m)">${s[3]}</p><a class="btn" href="#/categories">Shop Now ${IC.ar}</a> <a class="btn o" href="#/deals">Watch Deals</a></div>${img(s[4])}</div>`).join("")}
+return `<section class="hero">${SL.map((s,k)=>`<div class="slide ${k?"":"on"}"><div><span class="tag">${s[0]}</span><div class="heading-row"><h1>${s[1]}<br><em>${s[2]}</em></h1>${s[5]?`<img class="heading-art" src="${U(s[5])}" alt="Shared heading image">`:""}</div><p style="margin:14px 0 20px;color:var(--m)">${s[3]}</p><a class="btn" href="#/categories">Shop Now ${IC.ar}</a> <a class="btn o" href="#/deals">Watch Deals</a></div>${img(s[4])}</div>`).join("")}
 <button class="arr" style="left:14px" onclick="go(cur()-1)">&lsaquo;</button><button class="arr" style="right:14px" onclick="go(cur()+1)">&rsaquo;</button><div class="dots">${SL.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></section>${feat()}
 <div class="sh rv"><h2>Shop by Category</h2><a href="#/categories">View All Categories</a></div><div class="cats">${CATS.map(c=>`<a class="cat rv" href="#/categories?${c[0]}">${img(c[2])}<b>${c[0]}</b><small>${c[1]}</small></a>`).join("")}</div>
 <div class="ban rv"><div><small style="color:var(--m)">Limited Time</small><h3>Special Offer: Get <span>50% OFF</span> on Your First Order</h3></div>${cd()}<a class="btn y" href="#/cart">Claim Offer</a></div>
