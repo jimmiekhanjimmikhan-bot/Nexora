@@ -122,39 +122,15 @@ footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:va
 </script>
 <script>
 
-/* Nexora shared Firebase Realtime Database bridge */
+/* Shared Firebase sync: queue edits until the first database read completes. */
 (function(){
-  const endpoint="https://nexora-79c9e-default-rtdb.firebaseio.com/nexoraData.json";
-  let ready=false, applying=false, last="";
-  const nativeSet=Storage.prototype.setItem;
-  Storage.prototype.setItem=function(key,value){
-    nativeSet.call(this,key,value);
-    if(this===localStorage && String(key).startsWith("al_") && ready && !applying){
-      let parsed=value; try{parsed=JSON.parse(value)}catch(e){}
-      fetch(endpoint,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[key]:parsed})})
-        .then(r=>{if(!r.ok)throw Error("Firebase write failed: "+r.status)})
-        .catch(e=>console.error("Nexora database write:",e));
-    }
-  };
-  async function pull(){
-    try{
-      const res=await fetch(endpoint,{cache:"no-store"});
-      if(!res.ok)throw Error("Firebase read failed: "+res.status);
-      const data=await res.json()||{};
-      const snapshot=JSON.stringify(data);
-      if(snapshot!==last){
-        applying=true;
-        Object.entries(data).forEach(([k,v])=>{
-          if(k.startsWith("al_"))nativeSet.call(localStorage,k,JSON.stringify(v));
-        });
-        applying=false; last=snapshot;
-        if(typeof window.__nexoraRemoteUpdate==="function")window.__nexoraRemoteUpdate(data);
-      }
-      if(!ready){ready=true;if(typeof window.__nexoraOnReady==="function")window.__nexoraOnReady(data);}
-    }catch(e){applying=false;console.error("Nexora database sync:",e)}
-  }
-  pull(); setInterval(pull,3000);
-  window.__nexoraFirebase={pull,endpoint};
+const endpoint="https://nexora-79c9e-default-rtdb.firebaseio.com/nexoraData.json";
+let ready=false,applying=false,last="",flushing=false;const pending=new Map(),nativeSet=Storage.prototype.setItem;
+const parse=v=>{try{return JSON.parse(v)}catch(e){return v}};
+async function flush(){if(!ready||flushing||!pending.size)return;flushing=true;try{while(pending.size){const batch=Array.from(pending.entries()),payload={};batch.forEach(([k,v])=>payload[k]=parse(v));const res=await fetch(endpoint,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!res.ok)throw Error("Firebase save failed: HTTP "+res.status);batch.forEach(([k,v])=>{if(pending.get(k)===v)pending.delete(k)});window.__nexoraSyncState={ready:true,saving:pending.size>0,error:null,lastSaved:Date.now()};}}catch(e){console.error("Nexora database write:",e);window.__nexoraSyncState={ready,saving:true,error:e.message}}finally{flushing=false}}
+Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(this===localStorage&&String(key).startsWith("al_")&&!applying){pending.set(String(key),String(value));window.__nexoraSyncState={ready,saving:true,error:null};flush();}};
+async function pull(){try{const res=await fetch(endpoint,{cache:"no-store"});if(!res.ok)throw Error("Firebase read failed: HTTP "+res.status);const data=await res.json()||{},snapshot=JSON.stringify(data);if(snapshot!==last){const effective={...data};applying=true;Object.entries(data).forEach(([k,v])=>{if(k.startsWith("al_")&&!pending.has(k))nativeSet.call(localStorage,k,JSON.stringify(v))});applying=false;pending.forEach((v,k)=>effective[k]=parse(v));last=snapshot;if(typeof window.__nexoraRemoteUpdate==="function")window.__nexoraRemoteUpdate(effective);}if(!ready){ready=true;const effective={...data};pending.forEach((v,k)=>effective[k]=parse(v));window.__nexoraSyncState={ready:true,saving:pending.size>0,error:null};if(typeof window.__nexoraOnReady==="function")window.__nexoraOnReady(effective);flush();}else if(pending.size)flush();}catch(e){applying=false;console.error("Nexora database sync:",e);window.__nexoraSyncState={ready,saving:pending.size>0,error:e.message}}}
+pull();setInterval(pull,3000);window.__nexoraFirebase={pull,endpoint,flush};window.__nexoraSyncState={ready:false,saving:false,error:null};
 })();
 
 const U=(id)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
@@ -177,8 +153,7 @@ let P=[
 [15,"Pro Football Size 5","Sports","Nike",4999,3299,4.6,1800,"1614632537190-23e4146777db","Durable match-quality football with excellent grip."],
 [16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
 P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
-// Seed the shared catalog once so the admin panel starts with the demo products.
-try{const saved=JSON.parse(localStorage.getItem("al_db")||"null");if(!saved||!Array.isArray(saved.P)||!saved.P.length){localStorage.setItem("al_db",JSON.stringify({P,CATS,SL:[],site:{}}));}}catch(e){}
+// Defaults are created after Firebase's first read to avoid overwriting remote data.
 const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=ld("al_cart",[{id:1,q:1,s:1},{id:2,q:1,s:1},{id:3,q:1,s:1}]),wish=ld("al_wish",[3,9]),orders=ld("al_ord",[]),promo=ld("al_promo",""),
@@ -279,7 +254,7 @@ return `<div class="pf"><div class="bx menu"><div class="av">${u.n[0]}</div><h3 
 function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better.</p></div>${feat()}`}
 function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days.</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
 function applyNexoraSiteSettings(site){if(!site)return;const bg=typeof site.bg==="string"?site.bg.trim():"";if(bg){const src=/^(https?:\/\/|data:image\/|\/|\.\.?\/)/i.test(bg)?bg:"https://images.unsplash.com/photo-"+bg+"?auto=format&fit=crop&w=2000&q=85";document.documentElement.style.setProperty("--nexora-bg-image","url("+JSON.stringify(src)+")");document.body.style.backgroundImage="linear-gradient(rgba(7,4,26,.45),rgba(7,4,26,.62)),url("+JSON.stringify(src)+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundRepeat="no-repeat";}else{document.documentElement.style.setProperty("--nexora-bg-image","none");document.body.style.backgroundImage="";}if(site.p)document.documentElement.style.setProperty("--p",site.p);if(site.p2)document.documentElement.style.setProperty("--p2",site.p2);}
-window.__nexoraOnReady=(data)=>{const saved=(()=>{try{return JSON.parse(localStorage.getItem("al_db")||"null")}catch(e){return null}})();const db=data.al_db||saved;if(db){applyNexoraSiteSettings(db.site||{});if(Array.isArray(db.SL)&&db.SL.length)SL=db.SL;}if(!data.al_db&&(!saved||!Array.isArray(saved.P)||!saved.P.length)){localStorage.setItem("al_db",JSON.stringify({P,CATS,SL:[],site:{}}));}};
+window.__nexoraOnReady=(data)=>{const saved=(()=>{try{return JSON.parse(localStorage.getItem("al_db")||"null")}catch(e){return null}})();let db=data.al_db||saved;if(!db){db={P,CATS,SL:DEFAULT_SL,site:{}};localStorage.setItem("al_db",JSON.stringify(db));}if(Array.isArray(db.P))P=db.P;if(Array.isArray(db.CATS))CATS=db.CATS;if(Array.isArray(db.SL)&&db.SL.length)SL=db.SL;P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});applyNexoraSiteSettings(db.site||{});if(typeof route==="function")route();};const db=data.al_db||saved;if(db){applyNexoraSiteSettings(db.site||{});if(Array.isArray(db.SL)&&db.SL.length)SL=db.SL;}if(!data.al_db&&(!saved||!Array.isArray(saved.P)||!saved.P.length)){localStorage.setItem("al_db",JSON.stringify({P,CATS,SL:[],site:{}}));}};
 window.__nexoraRemoteUpdate=(data)=>{if(data.al_db){if(Array.isArray(data.al_db.P)){P=data.al_db.P;CATS=data.al_db.CATS||CATS;P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});}if(Array.isArray(data.al_db.SL)&&data.al_db.SL.length)SL=data.al_db.SL;applyNexoraSiteSettings(data.al_db.site||{});}if(data.al_ord)orders=data.al_ord;if(typeof route==="function")route();};
 addEventListener("hashchange",route);route();
 </script></body></html>
