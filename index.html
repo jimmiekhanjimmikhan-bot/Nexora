@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALMARI - Shop Smart, Live Better</title>
+<style>
+:root{--bg:#07041a;--card:#120a3a;--card2:#1a1055;--p:#7c3aed;--p2:#a855f7;--b:#3b82f6;--y:#fbbf24;--g:#22c55e;--r:#ef4444;--t:#fff;--m:#a9a4d6;--bd:#3a2a8f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0,#2a1170 0,transparent 40%),radial-gradient(circle at 90% 30%,#1a2a8f 0,transparent 35%),var(--bg);color:var(--t);font-family:Segoe UI,system-ui,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;cursor:pointer;border:0;color:inherit}input,select{font:inherit;color:#fff;background:#0d0730;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;outline:0;width:100%}
+input:focus{border-color:var(--p2);box-shadow:0 0 12px #a855f766}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.w{max-width:1280px;margin:auto;padding:0 20px}
+.top{background:#0d0730;font-size:12px;color:var(--m);padding:7px 0}.top .w{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:50;background:#0a0526ee;backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.hd{display:flex;align-items:center;gap:20px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:1px}
+.logo i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;box-shadow:0 0 18px var(--p2);animation:pulse 3s infinite}
+.logo small{display:block;font-size:9px;font-weight:400;color:var(--m);letter-spacing:0}
+.sr{flex:1;display:flex;max-width:620px}.sr input{border-radius:12px 0 0 12px}.sr button{background:linear-gradient(135deg,var(--p),var(--b));padding:0 18px;border-radius:0 12px 12px 0}
+.ic{display:flex;gap:18px;margin-left:auto}.ic a{position:relative;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
+.bd{position:absolute;top:-6px;right:-2px;background:var(--r);border-radius:50%;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+nav{display:flex;gap:6px;padding-bottom:10px;overflow-x:auto;align-items:center}
+nav a{padding:8px 14px;border-radius:10px;font-size:14px;white-space:nowrap;transition:.25s}nav a:hover,nav a.on{background:#2a1a7a;box-shadow:0 0 12px #7c3aed66}
+nav .all{background:linear-gradient(135deg,var(--p),var(--p2));font-weight:600}
+main{padding:22px 0 40px;animation:fade .5s}
+.hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--bd);min-height:340px;background:linear-gradient(120deg,#1a0a5e,#4c1d95 60%,#1e3a8a);display:flex;align-items:center}
+.slide{position:absolute;inset:0;display:flex;align-items:center;padding:0 60px;opacity:0;transition:opacity .8s;gap:30px}
+.slide.on{opacity:1}.slide>div{flex:1;z-index:1}.slide img{flex:1;max-width:46%;height:90%;object-fit:cover;border-radius:20px;box-shadow:0 0 50px #a855f799;animation:float 4s infinite ease-in-out}
+.tag{display:inline-block;background:#2a1a7a;border:1px solid var(--p2);padding:6px 14px;border-radius:20px;font-size:13px;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.05;font-weight:800}h1 em{font-style:normal;background:linear-gradient(90deg,var(--p2),var(--b));-webkit-background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--p),var(--p2));padding:12px 24px;border-radius:12px;font-weight:600;transition:.25s;box-shadow:0 0 16px #7c3aed88}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 28px #a855f7cc}.btn.o{background:transparent;border:1px solid var(--p2);box-shadow:none}.btn.y{background:linear-gradient(135deg,#f59e0b,var(--y));color:#222}.btn.s{padding:9px 12px;font-size:13px;width:100%;justify-content:center;border-radius:10px}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:#0d0730cc;border:1px solid var(--p2);z-index:3}
+.dots{position:absolute;bottom:14px;left:50%;display:flex;gap:7px;z-index:3}.dots i{width:8px;height:8px;border-radius:50%;background:#fff5;cursor:pointer}.dots i.on{background:#fff;width:22px;border-radius:5px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0;background:#10083a;border:1px solid var(--bd);border-radius:16px;padding:16px}
+.feat div{display:flex;gap:12px;align-items:center;font-size:13px}.feat b{display:block;font-size:14px}.feat span{color:var(--m)}.feat svg{width:30px;height:30px;color:var(--p2)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}.sh h2{font-size:24px}.sh a{border:1px solid var(--bd);padding:7px 14px;border-radius:10px;font-size:13px}.sh a:hover{background:var(--p)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cat{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;text-align:center;transition:.3s;padding-bottom:12px}
+.cat:hover{transform:translateY(-6px);box-shadow:0 0 24px #7c3aed99;border-color:var(--p2)}.cat img{width:100%;height:110px;object-fit:cover;margin-bottom:8px}.cat b{display:block}.cat small{color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.pc{background:linear-gradient(160deg,var(--card),#0d0730);border:1px solid var(--bd);border-radius:16px;padding:12px;position:relative;transition:.3s;display:flex;flex-direction:column}
+.pc:hover{transform:translateY(-6px);box-shadow:0 0 26px #7c3aedaa;border-color:var(--p2)}
+.pc .im{height:170px;border-radius:12px;overflow:hidden;background:#0d0730;cursor:pointer}.pc img{width:100%;height:100%;object-fit:cover;transition:.5s}.pc:hover img{transform:scale(1.1)}
+.pc h3{font-size:15px;margin:10px 0 4px;cursor:pointer}.st{color:var(--y);font-size:12px}.st span{color:var(--m)}
+.pr{font-weight:700;font-size:17px;margin:6px 0 10px}.pr s{font-size:12px;color:var(--m);font-weight:400;margin-left:6px}
+.off{position:absolute;top:18px;left:18px;background:var(--r);padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;z-index:2}
+.hr{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:#0d0730cc;display:grid;place-items:center;z-index:2;transition:.25s}.hr:hover{transform:scale(1.2)}.hr.on{color:#ff4d8d;background:#3a0a2a}.hr.on svg{fill:#ff4d8d}
+.pc .btn{margin-top:auto}
+.timer{display:flex;gap:8px}.timer div{background:#2a1a7a;border:1px solid var(--bd);border-radius:10px;padding:6px 10px;text-align:center;min-width:52px;font-weight:700}.timer small{display:block;font-size:9px;color:var(--m);font-weight:400}
+.ban{margin:26px 0;border-radius:18px;border:1px solid var(--p2);background:linear-gradient(100deg,#2e1065,#5b21b6,#1e3a8a);padding:26px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden}
+.ban:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff3 50%,transparent 60%);animation:shine 4s infinite}
+.ban h3{font-size:26px}.ban h3 span{color:var(--y)}
+.lay{display:grid;grid-template-columns:250px 1fr;gap:20px}
+.fl{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;align-self:start;position:sticky;top:130px}
+.fl h4{margin:14px 0 8px}.fl label{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0;color:var(--m);cursor:pointer}.fl input[type=radio],.fl input[type=checkbox]{width:auto;accent-color:var(--p2)}
+.tb{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}.tb select{width:auto}
+.crumb{color:var(--m);font-size:14px;margin-bottom:14px}.crumb a:hover{color:#fff}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:30px}.gal{display:grid;grid-template-columns:70px 1fr;gap:12px}
+.gal .th{display:flex;flex-direction:column;gap:10px}.gal .th img{width:70px;height:70px;object-fit:cover;border-radius:10px;border:2px solid var(--bd);cursor:pointer}.gal .th img.on{border-color:var(--p2);box-shadow:0 0 12px var(--p2)}
+.zm{border-radius:18px;overflow:hidden;border:1px solid var(--bd);height:460px;position:relative;cursor:zoom-in;background:#0d0730}.zm img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.big{font-size:32px;font-weight:800;color:var(--y);margin:12px 0}.big s{font-size:16px;color:var(--m);font-weight:400}.big span{background:var(--p);color:#fff;font-size:14px;padding:3px 10px;border-radius:12px;margin-left:8px}
+.q{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:10px;overflow:hidden}.q button{width:36px;height:36px;background:#1a1055}.q span{width:44px;text-align:center}
+.sp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--card);border:1px solid var(--bd);padding:14px;border-radius:14px;margin:14px 0;font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:30px;flex-wrap:wrap}.tabs button{background:var(--card);padding:10px 20px;border-radius:10px 10px 0 0}.tabs button.on{background:linear-gradient(135deg,var(--p),var(--p2))}
+.tc{background:var(--card);border:1px solid var(--bd);border-radius:0 14px 14px 14px;padding:22px;line-height:1.7;color:#dcd8ff}
+.ci{display:grid;grid-template-columns:30px 90px 1fr auto auto 40px;gap:16px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;animation:fade .4s}
+.ci img{width:90px;height:90px;object-fit:cover;border-radius:10px}.ci input[type=checkbox]{width:20px;accent-color:var(--p2)}
+.del{color:var(--r);background:none}.sum{background:var(--card);border:1px solid var(--p2);border-radius:16px;padding:20px;box-shadow:0 0 20px #7c3aed55;align-self:start}
+.sum div{display:flex;justify-content:space-between;margin:10px 0;color:var(--m)}.sum .tt{color:#fff;font-size:20px;font-weight:700;border-top:1px solid var(--bd);padding-top:12px}.sum .tt b{color:var(--b)}
+.cl{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.stp{display:flex;justify-content:center;gap:60px;margin:10px 0 24px}.stp div{text-align:center;font-size:13px;color:var(--m)}.stp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--bd);margin:0 auto 6px}.stp .on{color:#fff}.stp .on b{background:var(--p);border-color:var(--p2);box-shadow:0 0 16px var(--p2)}
+.bx{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px}.bx h3{margin-bottom:12px}
+.ad{display:flex;gap:12px;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;align-items:center}.ad.on{border-color:var(--p2);background:#2a1a7a;box-shadow:0 0 14px #7c3aed77}
+.pm{display:flex;justify-content:space-between;padding:13px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer}.pm.on{border-color:var(--p2);background:#2a1a7a}
+.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:12px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}.tbl th{color:var(--m)}
+.pill{padding:3px 10px;border-radius:10px;font-size:12px;background:#14532d;color:#86efac}
+.pf{display:grid;grid-template-columns:260px 1fr;gap:20px}.av{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--b));display:grid;place-items:center;font-size:36px;font-weight:800;margin:0 auto 12px;box-shadow:0 0 24px var(--p2)}
+.pf .menu a{display:block;padding:11px 14px;border-radius:10px;margin-bottom:4px}.pf .menu a:hover{background:#2a1a7a}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f2 label{font-size:13px;color:var(--m)}
+.emp{text-align:center;padding:60px;color:var(--m)}
+footer{background:#0a0526;border-top:1px solid var(--bd);padding:30px 0;color:var(--m);font-size:14px}footer .w{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}footer h5{color:#fff;margin-bottom:10px}footer a{display:block;padding:3px 0}footer a:hover{color:#fff}
+.cp{text-align:center;padding-top:20px;font-size:12px;grid-column:1/-1}
+#toast{position:fixed;right:20px;bottom:20px;z-index:99;display:flex;flex-direction:column;gap:8px}#toast div{background:linear-gradient(135deg,var(--p),var(--b));padding:12px 20px;border-radius:12px;box-shadow:0 0 20px var(--p2);animation:slide .4s}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes slide{from{transform:translateX(100%);opacity:0}}
+@keyframes float{50%{transform:translateY(-12px)}}@keyframes pulse{50%{box-shadow:0 0 32px var(--p2)}}@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.rv{opacity:0;transform:translateY(24px);transition:.6s}.rv.in{opacity:1;transform:none}
+@media(max-width:900px){.lay,.pd,.cl,.pf{grid-template-columns:1fr}.fl{position:static}.ci{grid-template-columns:20px 70px 1fr 40px}.ci>:nth-child(4),.ci>:nth-child(5){grid-column:3/4}.slide img{display:none}.slide{padding:0 24px}footer .w{grid-template-columns:1fr 1fr}.sr{display:none}.stp{gap:20px}}
+</style></head><body>
+<div class="top"><div class="w"><span>Free Shipping on All Orders | 24/7 Customer Support | Secure Payments</span><span>English | PKR</span></div></div>
+<header><div class="w"><div class="hd">
+<a class="logo" href="#/"><i><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg></i><div>ALMARI<small>Shop Smart - Live Better</small></div></a>
+<div class="sr"><input id="q" placeholder="Search for products, brands and more..."><button onclick="doSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
+<div class="ic"><a href="#/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
+<a href="#/wishlist"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Wishlist<span class="bd" id="wc">0</span></a>
+<a href="#/cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Cart<span class="bd" id="cc">0</span></a></div></div>
+<nav id="nav"></nav></div></header>
+<main><div class="w" id="app"></div></main>
+<footer><div class="w"><div><div class="logo" style="font-size:22px">ALMARI</div><p style="margin-top:8px">Shop Smart - Live Better. Premium products at unbeatable prices across Pakistan.</p></div>
+<div><h5>Quick Links</h5><a href="#/">Home</a><a href="#/categories">Categories</a><a href="#/deals">Deals</a><a href="#/about">About Us</a></div>
+<div><h5>Customer Support</h5><a href="#/help">Help and Support</a><a href="#/orders">Track Order</a><a href="#/help">Return Policy</a><a href="#/help">Contact Us</a></div>
+<div><h5>Secure Payments</h5><a>VISA / Mastercard</a><a>JazzCash / Easypaisa</a><a>Cash on Delivery</a></div>
+<div class="cp">&copy; 2025 ALMARI. All Rights Reserved. | Shop Smart - Live Better</div></div></footer>
+<div id="toast"></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBvVYhSPNW8wS4bOsUoRw6BzWbffgsVyeo",
+    authDomain: "nexora-79c9e.firebaseapp.com",
+    databaseURL: "https://nexora-79c9e-default-rtdb.firebaseio.com/",
+    projectId: "nexora-79c9e",
+    storageBucket: "nexora-79c9e.firebasestorage.app",
+    messagingSenderId: "683771727471",
+    appId: "1:683771727471:web:e6ee1b8d1ad98b2228c79a",
+    measurementId: "G-SR33D384FG"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+<script>
+const U=(id)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
+const CATS=[["Electronics","Smart Tech","1505740420928-5e560c06d30e"],["Fashion","Trendy Style","1542291026-7eec264c27ff"],["Home & Living","Better Home","1555041469-a586c61ea9bc"],["Beauty","Glow Everyday","1586495777744-4413f21062fa"],["Groceries","Fresh & Healthy","1610832958506-aa56368176cf"],["Sports","Stay Active","1614632537190-23e4146777db"],["Books","Read More","1544947950-fa07a98d237f"]];
+const P=[
+[1,"AirPods Pro Wireless Earbuds","Electronics","Apple",39999,24999,4.8,6200,"1600294037681-c80b4cb5b434","Active noise cancellation, transparent mode and all-day battery in a pocket-sized case."],
+[2,"iPhone 16 Pro 256GB","Electronics","Apple",299999,249999,4.9,6000,"1511707171634-5f897ff02aa9","Flagship smartphone with pro camera system, stunning display and ultra-fast chip."],
+[3,"Smart Watch Fitness Tracker","Electronics","Xiaomi",9999,6499,4.7,5240,"1523275335684-37898b6baf30","Track your health, live a healthier life. Heart rate, sleep tracking, 100+ sports modes."],
+[4,"Sony Wireless Headphones","Electronics","Sony",129999,89999,4.7,1200,"1505740420928-5e560c06d30e","Studio-grade over-ear headphones with deep bass and 30-hour battery."],
+[5,"UltraBook Laptop 14 inch","Electronics","Dell",399999,299999,4.9,780,"1496181133206-80ce9b88a853","Thin, light and powerful. Perfect for work, study and creative projects."],
+[6,"Bluetooth Speaker 360","Electronics","Samsung",5999,3999,4.5,10000,"1608043152269-423dbba4e7e8","Portable 360-degree sound with deep bass and splash resistance."],
+[7,"Gaming Mouse RGB Lights","Electronics","HP",5999,3999,4.7,4000,"1527864550417-7fd91fc51a46","High-precision sensor, programmable buttons and customizable RGB lighting."],
+[8,"Mirrorless Pro Camera","Electronics","Sony",249999,199999,4.8,640,"1526170375885-4d8ecf77b99f","Capture stunning photos and 4K video with a lightning-fast autofocus system."],
+[9,"Men's Running Sneakers","Fashion","Nike",11999,7999,4.6,4100,"1542291026-7eec264c27ff","Lightweight cushioning and breathable mesh for every run."],
+[10,"Classic Sunglasses","Fashion","Xiaomi",3999,2499,4.4,2200,"1572635196237-14b3f281503f","UV400 protection with a timeless frame style."],
+[11,"Travel Backpack 30L","Fashion","Samsung",6999,4599,4.5,3300,"1553062407-98eeb64c6a62","Water-resistant, padded laptop sleeve and multiple compartments."],
+[12,"Modern Comfort Sofa","Home & Living","HP",89999,64999,4.6,310,"1555041469-a586c61ea9bc","Soft fabric, solid frame and a modern design for any living room."],
+[13,"Matte Lipstick Collection","Beauty","Xiaomi",2999,1799,4.5,2900,"1586495777744-4413f21062fa","Long-lasting color with a smooth matte finish."],
+[14,"Fresh Fruit Basket","Groceries","Samsung",2499,1999,4.8,1500,"1610832958506-aa56368176cf","Hand-picked seasonal fruits, delivered fresh."],
+[15,"Pro Football Size 5","Sports","Nike",4999,3299,4.6,1800,"1614632537190-23e4146777db","Durable match-quality football with excellent grip."],
+[16,"Bestseller Book Bundle","Books","Dell",3999,2699,4.7,900,"1544947950-fa07a98d237f","A bundle of top-rated reads for every mood."]];
+P.forEach(p=>{p.disc=Math.round((1-p[5]/p[4])*100)});
+const $=s=>document.querySelector(s),fmt=n=>"PKR "+n.toLocaleString("en-US");
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=ld("al_cart",[{id:1,q:1,s:1},{id:2,q:1,s:1},{id:3,q:1,s:1}]),wish=ld("al_wish",[3,9]),orders=ld("al_ord",[]),promo=ld("al_promo",""),
+addrs=ld("al_addr",[{t:"Home",n:"Shoaib Khan",a:"123 Main Street, Lahore",c:"Punjab, Pakistan - 54000"},{t:"Office",n:"Shoaib Khan",a:"Almari Office, Karachi",c:"Sindh, Pakistan - 74000"}]),
+sel=0,pay="Credit / Debit Card",step=1,F={cat:[],price:"",rate:0,brand:[],sort:"pop",q:""};
+const find=id=>P.find(p=>p[0]==id);
+const IC={tr:'<svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+ret:'<svg viewBox="0 0 24 24"><path d="M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>',sh:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',su:'<svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6M3 18a3 3 0 0 0 3 3h1v-7H6a3 3 0 0 0-3 3zM21 18a3 3 0 0 1-3 3h-1v-7h1a3 3 0 0 1 3 3z"/></svg>',
+ht:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+ar:'<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',lk:'<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',tx:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'};
+const FB="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><defs><linearGradient id="g"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><text x="300" y="310" fill="#fff" font-size="40" text-anchor="middle" font-family="sans-serif">ALMARI</text></svg>');
+const img=(id,c="")=>`<img src="${U(id)}" alt="" loading="lazy" class="${c}" onerror="this.onerror=null;this.src='${FB}'">`;
+function toast(m){const d=document.createElement("div");d.textContent=m;$("#toast").append(d);setTimeout(()=>d.remove(),2600)}
+function badges(){$("#cc").textContent=cart.reduce((a,c)=>a+c.q,0);$("#wc").textContent=wish.length;sv("al_cart",cart);sv("al_wish",wish)}
+function add(id,q=1){const c=cart.find(x=>x.id==id);c?c.q+=q:cart.push({id,q,s:1});badges();toast(find(id)[1]+" added to cart");if(R()[0]=="cart")route()}
+function tw(id){const i=wish.indexOf(id);i<0?(wish.push(id),toast("Added to wishlist")):(wish.splice(i,1),toast("Removed from wishlist"));badges();const h=R()[0];if(h=="wishlist")route();else document.querySelectorAll(`[data-h="${id}"]`).forEach(e=>e.classList.toggle("on",i<0))}
+function card(p){return `<div class="pc rv"><span class="off">-${p.disc}%</span><button class="hr ${wish.includes(p[0])?"on":""}" data-h="${p[0]}" onclick="tw(${p[0]})">${IC.ht}</button>
+<div class="im" onclick="location.hash='#/product/${p[0]}'">${img(p[8])}</div><h3 onclick="location.hash='#/product/${p[0]}'">${p[1]}</h3>
+<div class="st">${"&#9733;".repeat(Math.round(p[6]))} ${p[6]} <span>(${p[7]>=1000?(p[7]/1000).toFixed(1)+"k+":p[7]})</span></div>
+<div class="pr">${fmt(p[5])}<s>${fmt(p[4])}</s></div><button class="btn s" onclick="add(${p[0]})">Add to Cart</button></div>`}
+const NAV=[["Home","#/"],["Deals","#/deals"],["Electronics","#/categories?Electronics"],["Fashion","#/categories?Fashion"],["Home & Living","#/categories?Home & Living"],["Beauty","#/categories?Beauty"],["Groceries","#/categories?Groceries"],["Sports","#/categories?Sports"],["Orders","#/orders"]];
+function R(){return location.hash.replace("#/","").split("?")[0].split("/")}
+function doSearch(){F.q=$("#q").value.trim();F.cat=[];location.hash="#/categories"; if(R()[0]=="categories")route()}
+$("#q").addEventListener("keydown",e=>e.key=="Enter"&&doSearch());
+let slideT,cdT;
+function route(){clearInterval(slideT);clearInterval(cdT);const r=R(),h=location.hash;
+$("#nav").innerHTML=`<a class="all" href="#/categories">All Categories</a>`+NAV.map(n=>`<a href="${n[1]}" class="${h==n[1]||(n[1]=="#/"&&(h==""||h=="#/"))?"on":""}">${n[0]}</a>`).join("");
+const v={"":home,categories:cats,deals:deals,product:prod,cart:cartP,checkout:checkout,wishlist:wishP,orders:ordP,profile:profP,about:about,help:help,success:success}[r[0]]||home;
+$("#app").innerHTML=v(r);window.scrollTo(0,0);badges();obs();if(r[0]=="categories"||h.includes("?")&&r[0]=="categories"){}}
+function obs(){const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}}),{threshold:.08});document.querySelectorAll(".rv").forEach(e=>o.observe(e))}
+function feat(){return `<div class="feat rv"><div>${IC.tr}<p><b>Free Shipping</b><span>On All Orders</span></p></div><div>${IC.ret}<p><b>Easy Returns</b><span>Within 30 Days</span></p></div><div>${IC.sh}<p><b>Secure Payments</b><span>100% Safe</span></p></div><div>${IC.su}<p><b>24/7 Support</b><span>Always Here</span></p></div></div>`}
+function cd(){const end=ld("al_end",0)>Date.now()?ld("al_end",0):(sv("al_end",Date.now()+(2*864e5+14*36e5+37*6e4+56e3)),ld("al_end",0));
+const up=()=>{let d=Math.max(0,end-Date.now()),a=[[864e5,"Days"],[36e5,"Hours"],[6e4,"Min"],[1e3,"Sec"]],o="";a.forEach(x=>{o+=`<div>${String(Math.floor(d/x[0])).padStart(2,"0")}<small>${x[1]}</small></div>`;d%=x[0]});const t=$(".timer");t&&(t.innerHTML=o)};
+setTimeout(up,0);cdT=setInterval(up,1000);return`<div class="timer"></div>`}
+const SL=[["Mega Sale Live Now","Shop Smarter","Live Better","Discover the best products at unbeatable prices","1505740420928-5e560c06d30e"],["Biggest Sale of the Year","Shop More.","Save More.","Premium Quality Products at Unbeatable Prices","1542291026-7eec264c27ff"],["New Arrivals","Smart Tech","Smart Life","Latest gadgets with up to 70% OFF","1523275335684-37898b6baf30"]];
+function home(){let i=0;setTimeout(()=>{const s=document.querySelectorAll(".slide"),d=document.querySelectorAll(".dots i");const go=n=>{i=(n+s.length)%s.length;s.forEach((e,k)=>e.classList.toggle("on",k==i));d.forEach((e,k)=>e.classList.toggle("on",k==i))};window.go=go;window.cur=()=>i;d.forEach((e,k)=>e.onclick=()=>go(k));slideT=setInterval(()=>go(i+1),4500)},0);
+return `<section class="hero">${SL.map((s,k)=>`<div class="slide ${k?"":"on"}"><div><span class="tag">${s[0]}</span><h1>${s[1]}<br><em>${s[2]}</em></h1><p style="margin:14px 0 20px;color:var(--m)">${s[3]}</p><a class="btn" href="#/categories">Shop Now ${IC.ar}</a> <a class="btn o" href="#/deals">Watch Deals</a></div>${img(s[4])}</div>`).join("")}
+<button class="arr" style="left:14px" onclick="go(cur()-1)">&lsaquo;</button><button class="arr" style="right:14px" onclick="go(cur()+1)">&rsaquo;</button><div class="dots">${SL.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></section>${feat()}
+<div class="sh rv"><h2>Shop by Category</h2><a href="#/categories">View All Categories</a></div><div class="cats">${CATS.map(c=>`<a class="cat rv" href="#/categories?${c[0]}">${img(c[2])}<b>${c[0]}</b><small>${c[1]}</small></a>`).join("")}</div>
+<div class="ban rv"><div><small style="color:var(--m)">Limited Time</small><h3>Special Offer: Get <span>50% OFF</span> on Your First Order</h3></div>${cd()}<a class="btn y" href="#/cart">Claim Offer</a></div>
+<div class="sh rv"><h2>Flash Sale</h2><a href="#/deals">View All Deals</a></div><div class="grid">${[...P].sort((a,b)=>b.disc-a.disc).slice(0,4).map(card).join("")}</div>
+<div class="sh rv"><h2>Trending Products</h2><a href="#/categories">View All Products</a></div><div class="grid">${P.slice(0,8).map(card).join("")}</div>
+<div class="ban rv"><div><h3>Join ALMARI Prime</h3><p style="color:var(--m)">Get free shipping, exclusive deals and more.</p></div><div><b>2M+ Happy Customers</b><div class="st">&#9733;&#9733;&#9733;&#9733;&#9733;</div></div><div style="display:flex;gap:8px;min-width:300px"><input id="nl" placeholder="Enter your email"><button class="btn" onclick="toast('Subscribed. Welcome to ALMARI Prime')">Subscribe</button></div></div>`}
+function cats(){const pre=decodeURIComponent(location.hash.split("?")[1]||"");if(pre&&!F._p){F.cat=[pre];F._p=1}if(!pre)F._p=0;
+return `<div class="crumb"><a href="#/">Home</a> &gt; Categories</div><h1 style="font-size:40px;margin-bottom:6px">All Categories</h1><p style="color:var(--m);margin-bottom:18px">Discover everything you need in one place${F.q?` - results for "${F.q}"`:""}</p><div class="lay"><aside class="fl"><b>Filter Products</b>
+<h4>Categories</h4>${CATS.map(c=>`<label><input type="checkbox" ${F.cat.includes(c[0])?"checked":""} onchange="fc('${c[0]}')">${c[0]} (${P.filter(p=>p[2]==c[0]).length})</label>`).join("")}
+<h4>Price Range</h4>${[["","Any price"],["0-5000","Under PKR 5,000"],["5000-10000","PKR 5,000 - 10,000"],["10000-50000","PKR 10,000 - 50,000"],["50000-9e9","Over PKR 50,000"]].map(x=>`<label><input type="radio" name="pr" ${F.price==x[0]?"checked":""} onchange="F.price='${x[0]}';lst()">${x[1]}</label>`).join("")}
+<h4>Brand</h4>${[...new Set(P.map(p=>p[3]))].map(b=>`<label><input type="checkbox" ${F.brand.includes(b)?"checked":""} onchange="fb('${b}')">${b}</label>`).join("")}
+<h4>Rating</h4>${[4.5,4,0].map(r=>`<label><input type="radio" name="rt" ${F.rate==r?"checked":""} onchange="F.rate=${r};lst()">${r?r+" &amp; above":"All ratings"}</label>`).join("")}
+<button class="btn s o" style="margin-top:14px" onclick="F={cat:[],price:'',rate:0,brand:[],sort:'pop',q:'',_p:1};location.hash='#/categories';route()">Clear All Filters</button></aside>
+<div><div class="tb"><span id="cnt"></span><select onchange="F.sort=this.value;lst()"><option value="pop" ${F.sort=="pop"?"selected":""}>Sort by: Popularity</option><option value="lo">Price: Low to High</option><option value="hi">Price: High to Low</option><option value="rt">Top Rated</option><option value="ds">Biggest Discount</option></select></div><div class="grid" id="lst">${setTimeout(lst,0)&&""}</div></div></div>`}
+function fc(c){const i=F.cat.indexOf(c);i<0?F.cat.push(c):F.cat.splice(i,1);lst()}function fb(c){const i=F.brand.indexOf(c);i<0?F.brand.push(c):F.brand.splice(i,1);lst()}
+function lst(){let a=P.filter(p=>(!F.cat.length||F.cat.includes(p[2]))&&(!F.brand.length||F.brand.includes(p[3]))&&p[6]>=F.rate&&(!F.q||(p[1]+p[2]+p[3]).toLowerCase().includes(F.q.toLowerCase())));
+if(F.price){const[l,h]=F.price.split("-").map(Number);a=a.filter(p=>p[5]>=l&&p[5]<=h)}
+const s={pop:(x,y)=>y[7]-x[7],lo:(x,y)=>x[5]-y[5],hi:(x,y)=>y[5]-x[5],rt:(x,y)=>y[6]-x[6],ds:(x,y)=>y.disc-x.disc}[F.sort];a.sort(s);
+const L=$("#lst");if(!L)return;L.innerHTML=a.length?a.map(card).join(""):'<div class="emp">No products found.</div>';$("#cnt").textContent=`Showing ${a.length} results`;obs()}
+function deals(){return `<div class="crumb"><a href="#/">Home</a> &gt; Deals</div><div class="ban"><div><h3>Mega Deals - up to <span>70% OFF</span></h3><p style="color:var(--m)">Ends in:</p></div>${cd()}</div><div class="grid">${[...P].sort((a,b)=>b.disc-a.disc).map(card).join("")}</div>`}
+let curImg=0;
+function prod(r){const p=find(r[1]);if(!p)return `<div class="emp">Product not found.</div>`;const ims=[p[8],P[(p[0]+2)%16][8],P[(p[0]+5)%16][8],P[(p[0]+9)%16][8]];window._q=1;
+setTimeout(()=>{const z=$(".zm");if(z){z.onmousemove=e=>{const b=z.getBoundingClientRect(),i=z.querySelector("img");i.style.transformOrigin=`${(e.clientX-b.left)/b.width*100}% ${(e.clientY-b.top)/b.height*100}%`;i.style.transform="scale(2)"};z.onmouseleave=()=>z.querySelector("img").style.transform=""}},0);
+window.sw=(i)=>{$(".zm img").src=U(ims[i]);document.querySelectorAll(".th img").forEach((e,k)=>e.classList.toggle("on",k==i))};
+window.tab=(i)=>{document.querySelectorAll(".tabs button").forEach((e,k)=>e.classList.toggle("on",k==i));$("#tc").innerHTML=T[i]};
+const T=[`<h3>Product Details</h3><p style="margin:8px 0">${p[9]}</p><p>High-quality build, premium finish and backed by a 1-year ALMARI warranty.</p>`,`<table class="tbl"><tr><th>Brand</th><td>${p[3]}</td></tr><tr><th>Category</th><td>${p[2]}</td></tr><tr><th>Warranty</th><td>1 Year</td></tr><tr><th>Availability</th><td>In Stock</td></tr></table>`,`<b>${p[6]} out of 5</b> from ${p[7].toLocaleString()} verified reviews.<p style="margin-top:10px">"Excellent quality and fast delivery." - Verified Buyer</p><p>"Exactly as described, great value for money." - Verified Buyer</p>`,`Free shipping on all orders. Delivery in 2-5 working days across Pakistan. Easy 30-day returns.`];
+window.T=T;
+return `<div class="crumb"><a href="#/">Home</a> &gt; <a href="#/categories?${p[2]}">${p[2]}</a> &gt; ${p[1]}</div><div class="pd"><div class="gal"><div class="th">${ims.map((m,i)=>`<img src="${U(m)}" class="${i?"":"on"}" onclick="sw(${i})" onerror="this.src='${FB}'">`).join("")}</div><div class="zm"><span class="off">-${p.disc}%</span>${img(p[8])}</div></div>
+<div><span class="tag">Best Seller</span><h1 style="font-size:34px">${p[1]}</h1><p style="color:var(--m);margin:6px 0">Track Your Health, Live a Healthier Life</p><div class="st">${"&#9733;".repeat(Math.round(p[6]))} ${p[6]} <span>(${p[7].toLocaleString()} reviews)</span> <b style="color:var(--g)">In Stock</b></div>
+<div class="big">${fmt(p[5])} <s>${fmt(p[4])}</s><span>-${p.disc}%</span></div><div class="sp"><div>Heart Rate Monitor</div><div>Sleep Tracking</div><div>100+ Modes</div><div>Waterproof</div><div>Long Battery</div><div>Bluetooth 5.3</div></div>
+<p>Quantity: <span class="q"><button onclick="qq(-1)">-</button><span id="qv">1</span><button onclick="qq(1)">+</button></span></p><div style="display:flex;gap:12px;margin:18px 0;flex-wrap:wrap"><button class="btn" onclick="add(${p[0]},_q)">Add to Cart</button><button class="btn o" onclick="add(${p[0]},_q);location.hash='#/checkout'">Buy Now</button><button class="btn o" onclick="tw(${p[0]})">Add to Wishlist</button></div></div></div>
+<div class="tabs"><button class="on" onclick="tab(0)">Product Details</button><button onclick="tab(1)">Specifications</button><button onclick="tab(2)">Reviews (${p[7].toLocaleString()})</button><button onclick="tab(3)">Shipping Info</button></div><div class="tc" id="tc">${T[0]}</div>
+<div class="sh"><h2>You May Also Like</h2><a href="#/categories">View All</a></div><div class="grid">${P.filter(x=>x[0]!=p[0]&&x[2]==p[2]||x[0]%5==0).slice(0,4).map(card).join("")}</div>`}
+function qq(d){_q=Math.max(1,_q+d);$("#qv").textContent=_q}
+function tot(){const it=cart.filter(c=>c.s).map(c=>({p:find(c.id),q:c.q})),sub=it.reduce((a,x)=>a+x.p[4]*x.q,0),pr=it.reduce((a,x)=>a+x.p[5]*x.q,0);let d=sub-pr;if(promo=="WELCOME20")d+=Math.round(pr*.2);return{it,sub,d,t:sub-d}}
+function sumBox(btn){const T=tot();return `<div class="sum"><h3>Order Summary</h3><div><span>Subtotal</span><b style="color:#fff">${fmt(T.sub)}</b></div><div><span>Discount</span><b style="color:var(--g)">- ${fmt(T.d)}</b></div><div><span>Shipping</span><b style="color:#fff">PKR 0</b></div><div class="tt"><span>Total:</span><b>${fmt(T.t)}</b></div>${btn}</div>`}
+function cartP(){if(!cart.length)return `<div class="emp"><h2>Your cart is empty</h2><br><a class="btn" href="#/categories">Shop Now</a></div>`;
+return `<h1 style="font-size:38px"><em>Shopping Cart</em></h1><p style="color:var(--m);margin-bottom:18px">Review your items and proceed to checkout</p><div class="cl"><div>${cart.map(c=>{const p=find(c.id);return `<div class="ci"><input type="checkbox" ${c.s?"checked":""} onchange="cs(${c.id})">${img(p[8])}<div><b>${p[1]}</b><div class="st">${"&#9733;".repeat(5)} ${p[6]}</div><div class="pr">${fmt(p[5])} <s>${fmt(p[4])}</s></div><small style="color:var(--g)">In Stock</small></div><span class="q"><button onclick="cq(${c.id},-1)">-</button><span>${c.q}</span><button onclick="cq(${c.id},1)">+</button></span><b>${fmt(p[5]*c.q)}</b><button class="del" onclick="cr(${c.id})">${IC.tx}</button></div>`}).join("")}
+<div class="bx" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>Apply Promo Code</b><input id="pc" style="flex:1;min-width:160px" placeholder="Enter code (try WELCOME20)" value="${promo}"><button class="btn" onclick="ap()">Apply</button></div>
+<div class="feat">${[["Secure Checkout","Your data is safe",IC.sh],["Free Shipping","On all orders",IC.tr],["24/7 Support","Always here",IC.su],["Easy Returns","Within 30 days",IC.ret]].map(x=>`<div>${x[2]}<p><b>${x[0]}</b><span>${x[1]}</span></p></div>`).join("")}</div></div>
+${sumBox(`<a class="btn" style="width:100%;justify-content:center;margin-top:10px" href="#/checkout">${IC.lk} Proceed to Checkout</a>`)}</div>`}
+function cs(id){const c=cart.find(x=>x.id==id);c.s=c.s?0:1;route()}function cq(id,d){const c=cart.find(x=>x.id==id);c.q=Math.max(1,c.q+d);route()}function cr(id){cart=cart.filter(x=>x.id!=id);route()}
+function ap(){const v=$("#pc").value.trim().toUpperCase();if(v=="WELCOME20"){promo=v;sv("al_promo",v);toast("Promo applied: 20% extra off")}else toast("Invalid promo code");route()}
+function checkout(){const T=tot();if(!T.it.length)return `<div class="emp"><h2>No items selected</h2><br><a class="btn" href="#/cart">Back to Cart</a></div>`;
+return `<div style="text-align:center"><h1><em>Checkout</em></h1><p style="color:var(--m)">Complete your order securely</p></div><div class="stp"><div class="on"><b>1</b>Shipping Address</div><div class="${step>1?"on":""}"><b>2</b>Payment Method</div><div class="${step>2?"on":""}"><b>3</b>Review &amp; Pay</div></div>
+<div class="cl"><div><div class="bx"><div style="display:flex;justify-content:space-between"><h3>Shipping Address</h3><button class="btn o s" style="width:auto" onclick="na()">+ Add New Address</button></div>
+${addrs.map((a,i)=>`<div class="ad ${sel==i?"on":""}" onclick="sel=${i};step=Math.max(step,2);route()"><span class="tag" style="margin:0">${a.t}</span><div style="flex:1"><b>${a.n}</b><br><small style="color:var(--m)">${a.a}<br>${a.c}</small></div><button class="del" onclick="event.stopPropagation();addrs.splice(${i},1);sel=0;sv('al_addr',addrs);route()">Delete</button></div>`).join("")}</div>
+<div class="bx"><h3>Payment Method</h3>${["Credit / Debit Card","JazzCash","Easypaisa","Cash on Delivery"].map(m=>`<div class="pm ${pay==m?"on":""}" onclick="pay='${m}';step=3;route()"><span>${m}</span><b>${m.startsWith("Credit")?"VISA / Mastercard":""}</b></div>`).join("")}<p style="color:var(--m);font-size:13px;margin-top:8px">${IC.sh} Your payment information is secure and encrypted.</p></div></div>
+<div class="sum"><h3>Order Summary</h3>${T.it.map(x=>`<div style="color:#fff;gap:10px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${img(x.p[8],"")}<small>${x.p[1]}<br>Qty: ${x.q}</small></span><b>${fmt(x.p[5]*x.q)}</b></div>`).join("")}<style>.sum img{width:50px;height:50px;border-radius:8px;object-fit:cover}</style>
+<div><span>Subtotal</span><b style="color:#fff">${fmt(T.sub)}</b></div><div><span>Discount</span><b style="color:var(--g)">- ${fmt(T.d)}</b></div><div><span>Shipping</span><b style="color:#fff">PKR 0</b></div><div class="tt"><span>Total:</span><b>${fmt(T.t)}</b></div>
+<button class="btn" style="width:100%;justify-content:center;margin-top:10px;padding:15px" onclick="place()">${IC.lk} Place Order ${IC.ar}</button><p style="text-align:center;font-size:12px;color:var(--m);margin-top:10px">100% Secure and Safe Payment</p></div></div>`}
+function na(){const a=prompt("Full address (street, city)");if(a){addrs.push({t:"Other",n:"Shoaib Khan",a:a,c:"Pakistan"});sv("al_addr",addrs);route()}}
+function place(){const T=tot(),id="ALM"+Date.now().toString().slice(-6);orders.unshift({id,d:new Date().toLocaleDateString(),t:T.t,n:T.it.length,pay,st:"Processing"});sv("al_ord",orders);cart=cart.filter(c=>!c.s);promo="";sv("al_promo","");step=1;badges();location.hash="#/success/"+id}
+function success(r){return `<div class="emp"><svg viewBox="0 0 24 24" style="width:90px;height:90px;color:var(--g);filter:drop-shadow(0 0 16px var(--g))"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><h1 style="font-size:36px;color:#fff;margin:14px 0">Order Placed!</h1><p>Your order <b style="color:#fff">${r[1]}</b> has been confirmed.</p><br><a class="btn" href="#/orders">Track Order</a> <a class="btn o" href="#/">Continue Shopping</a></div>`}
+function wishP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Wishlist</h1>${wish.length?`<div class="grid">${wish.map(i=>card(find(i))).join("")}</div>`:`<div class="emp">Your wishlist is empty. <br><br><a class="btn" href="#/categories">Browse Products</a></div>`}`}
+function ordP(){return `<h1 style="font-size:36px;margin-bottom:16px">My Orders</h1><div class="bx">${orders.length?`<table class="tbl"><tr><th>Order</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th></tr>${orders.map(o=>`<tr><td>${o.id}</td><td>${o.d}</td><td>${o.n}</td><td>${o.pay}</td><td>${fmt(o.t)}</td><td><span class="pill">${o.st}</span></td></tr>`).join("")}</table>`:`<div class="emp">No orders yet.<br><br><a class="btn" href="#/categories">Start Shopping</a></div>`}</div>`}
+function profP(){const u=ld("al_user",{n:"Shoaib Khan",e:"shoaib@example.com",p:"+92 300 0000000"});window.saveU=()=>{sv("al_user",{n:$("#un").value,e:$("#ue").value,p:$("#up").value});toast("Profile updated")};
+return `<div class="pf"><div class="bx menu"><div class="av">${u.n[0]}</div><h3 style="text-align:center;margin-bottom:12px">${u.n}</h3><a href="#/profile">My Profile</a><a href="#/orders">My Orders</a><a href="#/wishlist">Wishlist</a><a href="#/cart">My Cart</a><a href="#/help">Help and Support</a></div>
+<div class="bx"><h3>My Profile</h3><div class="f2"><div><label>Full Name</label><input id="un" value="${u.n}"></div><div><label>Email</label><input id="ue" value="${u.e}"></div><div><label>Phone</label><input id="up" value="${u.p}"></div><div><label>Saved Addresses</label><input value="${addrs.length}" disabled></div></div><br><button class="btn" onclick="saveU()">Save Changes</button></div></div>`}
+function about(){return `<div class="bx"><h1>About ALMARI</h1><p style="margin-top:12px;line-height:1.8;color:var(--m)">ALMARI is Pakistan's next-gen marketplace: premium products, secure payments, free shipping and easy 30-day returns. Shop Smart - Live Better.</p></div>${feat()}`}
+function help(){return `<div class="bx"><h1>Help and Support</h1><p style="margin:12px 0;color:var(--m)">Our team is available 24/7. Track orders from My Orders, returns are accepted within 30 days.</p><div class="f2"><div><label>Your Email</label><input placeholder="you@example.com"></div><div><label>Subject</label><input placeholder="How can we help?"></div></div><br><button class="btn" onclick="toast('Message sent. We will reply soon')">Send Message</button></div>`}
+addEventListener("hashchange",route);route();
+</script></body></html>
