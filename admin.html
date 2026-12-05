@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALMARI Admin Panel</title>
+<style>
+:root{--bg:#07041a;--card:#120a3a;--p:#7c3aed;--p2:#a855f7;--b:#3b82f6;--y:#fbbf24;--g:#22c55e;--r:#ef4444;--m:#a9a4d6;--bd:#3a2a8f}
+*{box-sizing:border-box;margin:0;padding:0}body{background:radial-gradient(circle at 15% 0,#2a1170,transparent 40%),var(--bg);color:#fff;font-family:Segoe UI,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:#fff}input,select,textarea{font:inherit;color:#fff;background:#0d0730;border:1px solid var(--bd);border-radius:9px;padding:9px 11px;outline:0;width:100%}input:focus,select:focus,textarea:focus{border-color:var(--p2);box-shadow:0 0 10px #a855f755}
+textarea{min-height:70px;resize:vertical}label{font-size:12px;color:var(--m);display:block;margin-bottom:3px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:#0a0526;border-right:1px solid var(--bd);padding:18px 12px;position:sticky;top:0;height:100vh}
+aside h2{font-size:22px;padding:0 10px 4px;letter-spacing:1px}aside small{display:block;color:var(--m);padding:0 10px 16px}
+aside button{display:block;width:100%;text-align:left;background:none;padding:11px 14px;border-radius:10px;margin-bottom:4px;color:var(--m);transition:.2s}
+aside button:hover,aside button.on{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 0 14px #7c3aed77}
+main{padding:24px;overflow:auto;animation:f .4s}@keyframes f{from{opacity:0;transform:translateY(10px)}}
+h1{font-size:28px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.st{background:linear-gradient(150deg,#1a1055,#0d0730);border:1px solid var(--bd);border-radius:16px;padding:18px;transition:.3s}.st:hover{box-shadow:0 0 22px #7c3aed88;transform:translateY(-4px)}
+.st small{color:var(--m)}.st b{display:block;font-size:28px;margin-top:6px;color:var(--y)}
+.bx{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px}.bx h3{margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.btn{background:linear-gradient(135deg,var(--p),var(--p2));padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 0 12px #7c3aed77;transition:.2s}.btn:hover{transform:translateY(-2px)}.btn.d{background:var(--r);box-shadow:none}.btn.o{background:none;border:1px solid var(--p2);box-shadow:none}.btn.s{padding:6px 12px;font-size:13px}
+.pr{display:grid;grid-template-columns:90px 1fr;gap:14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}.pr img,.th{width:90px;height:90px;object-fit:cover;border-radius:10px;background:#0d0730}
+.pr.h{opacity:.55}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}th{color:var(--m)}
+.bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--p),var(--b));transition:width .6s}.row{display:grid;grid-template-columns:140px 1fr 40px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.lg{max-height:320px;overflow:auto;font-size:13px}.lg div{padding:7px 0;border-bottom:1px solid #2a1a6a;display:flex;gap:10px}.lg span{color:var(--m);min-width:70px}.lg i{font-style:normal;min-width:60px;color:var(--y)}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:p 1.5s infinite;margin-right:6px}@keyframes p{50%{opacity:.3}}
+#login{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9}#login div{background:var(--card);border:1px solid var(--p2);padding:30px;border-radius:18px;width:340px;box-shadow:0 0 40px #7c3aed88}
+#toast{position:fixed;right:20px;bottom:20px;background:linear-gradient(135deg,var(--p),var(--b));padding:12px 20px;border-radius:12px;display:none;z-index:99}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap}aside button{width:auto}.g2{grid-template-columns:1fr}}
+</style></head><body>
+<div id="login"><div><h2 style="margin-bottom:6px">ALMARI Admin</h2><p style="color:var(--m);margin-bottom:14px;font-size:13px">Sign in to manage your store</p><label>Username</label><input id="lu" value="admin"><br><br><label>Password (default: admin123)</label><input id="lp" type="password" onkeydown="if(event.key=='Enter')lgin()"><br><br><button class="btn" style="width:100%" onclick="lgin()">Login</button></div></div>
+<div class="app"><aside><h2>ALMARI</h2><small>Admin Panel</small><div id="menu"></div><button onclick="logout()" style="margin-top:20px">Logout</button></aside><main id="m"></main></div><div id="toast"></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBvVYhSPNW8wS4bOsUoRw6BzWbffgsVyeo",
+    authDomain: "nexora-79c9e.firebaseapp.com",
+    databaseURL: "https://nexora-79c9e-default-rtdb.firebaseio.com/",
+    projectId: "nexora-79c9e",
+    storageBucket: "nexora-79c9e.firebasestorage.app",
+    messagingSenderId: "683771727471",
+    appId: "1:683771727471:web:e6ee1b8d1ad98b2228c79a",
+    measurementId: "G-SR33D384FG"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+<script>
+const $=s=>document.querySelector(s),rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return 1}catch(e){alert("Storage full. Use smaller images or image URLs.");return 0}};
+const fmt=n=>"PKR "+Number(n).toLocaleString("en-US");
+const DS={name:"ALMARI",tag:"Shop Smart - Live Better",top:"Free Shipping on All Orders | 24/7 Customer Support | Secure Payments",code:"WELCOME20",pct:20,offer:"Special Offer: Get <span>50% OFF</span> on Your First Order",about:"",help:"",bg:"1446776811953-b23d57bd21aa",p:"#7c3aed",p2:"#a855f7"};
+const U=id=>/^(https?:|data:|\/|\.)/.test(id)?id:`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=70`;
+let DB=null,tab="dash";const TABS=[["dash","Dashboard"],["prod","Products"],["cat","Categories"],["slide","Hero Slides"],["site","Site Settings"],["ord","Orders"],["data","Backup and Reset"]];
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2000)}
+function lgin(){const pw=rd("al_admin_pw","admin123");if($("#lu").value=="admin"&&$("#lp").value==pw){sessionStorage.setItem("al_in","1");boot()}else alert("Wrong username or password")}
+function logout(){sessionStorage.removeItem("al_in");location.reload()}
+function save(m){if(wr("al_db",DB))toast(m||"Saved. Store updated")}
+function boot(){$("#login").style.display="none";DB=rd("al_db",null);if(!DB){DB={P:[],CATS:[],SL:[],site:{}};noDB=1}DB.site=Object.assign({},DS,DB.site);go(tab)}
+let noDB=0;
+function go(t){tab=t;$("#menu").innerHTML=TABS.map(x=>`<button class="${x[0]==t?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");$("#m").innerHTML=V[t]()}
+function img(id){return `<img class="th" src="${U(id)}" onerror="this.style.opacity=.3">`}
+/* ---------- Dashboard ---------- */
+const V={};
+V.dash=()=>{const O=rd("al_ord",[]),S=rd("al_stats",{}),L=rd("al_log",[]),C=rd("al_cart",[]),W=rd("al_wish",[]),rev=O.filter(o=>o.st!="Cancelled").reduce((a,o)=>a+o.t,0),views=Object.values(S).reduce((a,b)=>a+b,0),mx=Math.max(1,...Object.values(S));
+const top=Object.entries(S).sort((a,b)=>b[1]-a[1]).slice(0,8);
+return `${noDB&&!DB.P.length?`<div class="bx" style="border-color:var(--y)">No store data found yet. Open <b>index.html</b> once in this same browser, or import a backup in "Backup and Reset".</div>`:""}<h1><span class="live"></span>Live Dashboard</h1>
+<div class="cards"><div class="st"><small>Total Revenue</small><b>${fmt(rev)}</b></div><div class="st"><small>Orders</small><b>${O.length}</b></div><div class="st"><small>Products</small><b>${DB.P.length}</b></div><div class="st"><small>Page Views</small><b>${views}</b></div><div class="st"><small>Items in Cart</small><b>${C.reduce((a,c)=>a+c.q,0)}</b></div><div class="st"><small>Wishlisted</small><b>${W.length}</b></div></div>
+<div class="g2"><div class="bx"><h3>Most Visited Pages</h3>${top.map(x=>`<div class="row"><span>${x[0]}</span><div class="bar" style="width:${x[1]/mx*100}%"></div><b>${x[1]}</b></div>`).join("")||"<p style='color:var(--m)'>No visits yet.</p>"}</div>
+<div class="bx"><h3>Live Activity</h3><div class="lg">${L.map(e=>`<div><span>${new Date(e.t).toLocaleTimeString()}</span><i>${e.k}</i>${e.d}</div>`).join("")||"<p style='color:var(--m)'>No activity yet.</p>"}</div></div></div>
+<div class="bx"><h3>Recent Orders</h3>${ordTbl(O.slice(0,5),0)}</div>`};
+/* ---------- Products ---------- */
+V.prod=()=>`<h1>Products (${DB.P.length})</h1><button class="btn" onclick="addP()">+ Add New Product</button><br><br>${DB.P.map((p,i)=>`<div class="pr ${p[10]?"h":""}"><div>${img(p[8])}<br><label style="margin-top:6px">Upload photo</label><input type="file" accept="image/*" onchange="upl(this,f=>{DB.P[${i}][8]=f;save();go('prod')})" style="padding:4px;font-size:11px"></div>
+<div><div class="g3"><div><label>Name</label><input value="${p[1].replace(/"/g,"&quot;")}" onchange="DB.P[${i}][1]=this.value;save()"></div>
+<div><label>Category</label><select onchange="DB.P[${i}][2]=this.value;save()">${DB.CATS.map(c=>`<option ${c[0]==p[2]?"selected":""}>${c[0]}</option>`).join("")}</select></div>
+<div><label>Brand</label><input value="${p[3]}" onchange="DB.P[${i}][3]=this.value;save()"></div>
+<div><label>Old Price</label><input type="number" value="${p[4]}" onchange="DB.P[${i}][4]=+this.value;save()"></div>
+<div><label>Price</label><input type="number" value="${p[5]}" onchange="DB.P[${i}][5]=+this.value;save()"></div>
+<div><label>Rating</label><input type="number" step=".1" max="5" value="${p[6]}" onchange="DB.P[${i}][6]=+this.value;save()"></div>
+<div><label>Reviews</label><input type="number" value="${p[7]}" onchange="DB.P[${i}][7]=+this.value;save()"></div>
+<div><label>Image URL</label><input value="${String(p[8]).startsWith("data:")?"(uploaded photo)":p[8]}" onchange="DB.P[${i}][8]=this.value;save();go('prod')"></div></div>
+<label style="margin-top:8px">Description</label><textarea onchange="DB.P[${i}][9]=this.value;save()">${p[9]}</textarea>
+<div style="margin-top:8px;display:flex;gap:10px"><button class="btn o s" onclick="DB.P[${i}][10]=DB.P[${i}][10]?0:1;save();go('prod')">${p[10]?"Show on store":"Hide from store"}</button><button class="btn d s" onclick="if(confirm('Delete this product?')){DB.P.splice(${i},1);save();go('prod')}">Delete</button></div></div></div>`).join("")}`;
+function addP(){const id=Math.max(0,...DB.P.map(p=>p[0]))+1;DB.P.unshift([id,"New Product",(DB.CATS[0]||[""])[0],"Brand",1000,800,4.5,0,"1505740420928-5e560c06d30e","Product description",0]);save();go("prod")}
+function upl(inp,cb){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(f)}
+/* ---------- Categories ---------- */
+V.cat=()=>`<h1>Categories</h1><button class="btn" onclick="DB.CATS.push(['New Category','Subtitle','1505740420928-5e560c06d30e']);save();go('cat')">+ Add Category</button><br><br>${DB.CATS.map((c,i)=>`<div class="pr"><div>${img(c[2])}<input type="file" accept="image/*" style="padding:4px;font-size:11px;margin-top:6px" onchange="upl(this,f=>{DB.CATS[${i}][2]=f;save();go('cat')})"></div><div><div class="g3"><div><label>Name</label><input value="${c[0]}" onchange="rc(${i},this.value)"></div><div><label>Subtitle</label><input value="${c[1]}" onchange="DB.CATS[${i}][1]=this.value;save()"></div><div><label>Image URL</label><input value="${String(c[2]).startsWith("data:")?"(uploaded photo)":c[2]}" onchange="DB.CATS[${i}][2]=this.value;save();go('cat')"></div></div><br><button class="btn d s" onclick="if(confirm('Delete category?')){DB.CATS.splice(${i},1);save();go('cat')}">Delete</button></div></div>`).join("")}`;
+function rc(i,v){const o=DB.CATS[i][0];DB.P.forEach(p=>{if(p[2]==o)p[2]=v});DB.CATS[i][0]=v;save()}
+/* ---------- Slides ---------- */
+V.slide=()=>`<h1>Hero Slides</h1><button class="btn" onclick="DB.SL.push(['New Tag','Line One','Line Two','Subtitle text','1505740420928-5e560c06d30e']);save();go('slide')">+ Add Slide</button><br><br>${DB.SL.map((s,i)=>`<div class="pr"><div>${img(s[4])}<input type="file" accept="image/*" style="padding:4px;font-size:11px;margin-top:6px" onchange="upl(this,f=>{DB.SL[${i}][4]=f;save();go('slide')})"></div><div><div class="g3">${["Badge text","Heading line 1","Heading line 2 (colored)","Subtitle"].map((l,k)=>`<div><label>${l}</label><input value="${s[k].replace(/"/g,"&quot;")}" onchange="DB.SL[${i}][${k}]=this.value;save()"></div>`).join("")}<div><label>Image URL</label><input value="${String(s[4]).startsWith("data:")?"(uploaded photo)":s[4]}" onchange="DB.SL[${i}][4]=this.value;save();go('slide')"></div></div><br><button class="btn d s" onclick="DB.SL.splice(${i},1);save();go('slide')">Delete</button></div></div>`).join("")}`;
+/* ---------- Site ---------- */
+const sf=(k,l,t="text")=>`<div><label>${l}</label><input type="${t}" value="${String(DB.site[k]).replace(/"/g,"&quot;")}" onchange="DB.site.${k}=${t=="number"?"+this.value":"this.value"};save()"></div>`;
+V.site=()=>`<h1>Site Settings</h1><div class="bx"><h3>Brand and Header</h3><div class="g3">${sf("name","Store name")}${sf("tag","Tagline")}</div><br>${sf("top","Top bar text")}</div>
+<div class="bx"><h3>Theme Colors and Earth Background</h3><div class="g3">${sf("p","Primary color","color")}${sf("p2","Secondary color","color")}${sf("bg","Background image URL or ID")}</div><br><label>Upload background photo</label><input type="file" accept="image/*" onchange="upl(this,f=>{DB.site.bg=f;save();go('site')})"></div>
+<div class="bx"><h3>Promo Code and Offer Banner</h3><div class="g3">${sf("code","Promo code")}${sf("pct","Discount %","number")}</div><br>${sf("offer","Offer banner text (HTML like &lt;span&gt; allowed)")}</div>
+<div class="bx"><h3>Page Texts</h3><label>About page text (empty = default)</label><textarea onchange="DB.site.about=this.value;save()">${DB.site.about}</textarea><br><br><label>Help page text (empty = default)</label><textarea onchange="DB.site.help=this.value;save()">${DB.site.help}</textarea></div>
+<div class="bx"><h3>Admin Password</h3><div style="display:flex;gap:10px"><input id="np" type="password" placeholder="New password"><button class="btn" onclick="if($('#np').value){wr('al_admin_pw',$('#np').value);toast('Password changed');$('#np').value=''}">Change</button></div></div>`;
+/* ---------- Orders ---------- */
+function ordTbl(O,ed){return O.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th>${ed?"<th></th>":""}</tr>${O.map(o=>{const i=rd("al_ord",[]).findIndex(x=>x.id==o.id);return `<tr><td>${o.id}<br><small style="color:var(--m)">${o.d}</small></td><td>${o.cust||"-"}<br><small style="color:var(--m)">${o.addr||""}</small></td><td style="max-width:260px">${o.items||o.n+" items"}</td><td>${fmt(o.t)}</td><td>${o.pay}</td><td>${ed?`<select onchange="os(${i},this.value)">${["Processing","Shipped","Delivered","Cancelled"].map(s=>`<option ${s==o.st?"selected":""}>${s}</option>`).join("")}</select>`:o.st}</td>${ed?`<td><button class="btn d s" onclick="od(${i})">X</button></td>`:""}</tr>`}).join("")}</table>`:"<p style='color:var(--m)'>No orders yet.</p>"}
+V.ord=()=>`<h1>Orders</h1><div class="bx">${ordTbl(rd("al_ord",[]),1)}</div>`;
+function os(i,v){const O=rd("al_ord",[]);O[i].st=v;wr("al_ord",O);toast("Order status updated")}function od(i){if(!confirm("Delete order?"))return;const O=rd("al_ord",[]);O.splice(i,1);wr("al_ord",O);go("ord")}
+/* ---------- Data ---------- */
+V.data=()=>`<h1>Backup and Reset</h1><div class="bx"><h3>Export / Import</h3><p style="color:var(--m);margin-bottom:12px;font-size:14px">Backup store data to move it to another browser or server.</p><button class="btn" onclick="ex()">Download Backup (JSON)</button> <input id="im" type="file" accept=".json" style="display:none" onchange="imp(this)"><button class="btn o" onclick="$('#im').click()">Import Backup</button></div>
+<div class="bx"><h3>Clear Data</h3><button class="btn o" onclick="wr('al_log',[]);wr('al_stats',{});toast('Activity cleared');go('data')">Clear Activity and Page Views</button> <button class="btn o" onclick="if(confirm('Delete all orders?')){wr('al_ord',[]);go('data')}">Clear Orders</button> <button class="btn d" onclick="if(confirm('Reset everything to defaults?')){['al_db','al_cart','al_wish','al_ord','al_log','al_stats','al_promo'].forEach(k=>localStorage.removeItem(k));alert('Reset done. Open index.html once to reload defaults.');location.reload()}">Reset Entire Store</button></div>`;
+function ex(){const b=new Blob([JSON.stringify({db:DB,ord:rd("al_ord",[])})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="almari-backup.json";a.click()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);DB=d.db;wr("al_db",DB);if(d.ord)wr("al_ord",d.ord);toast("Imported");boot()}catch(e){alert("Invalid file")}};r.readAsText(f)}
+/* live refresh */
+addEventListener("storage",e=>{if(tab=="dash"||(tab=="ord"&&e.key=="al_ord"))go(tab)});
+setInterval(()=>{if(tab=="dash"&&sessionStorage.getItem("al_in")&&!document.activeElement.matches("input,textarea,select"))go("dash")},4000);
+if(sessionStorage.getItem("al_in"))boot();
+</script></body></html>
